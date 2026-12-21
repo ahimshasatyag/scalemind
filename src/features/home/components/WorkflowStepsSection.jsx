@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { GravityStarsBackground } from '@/components/animate-ui/backgrounds/gravity-stars';
+import { useLanguage } from '@/i18n';
 import { WORKFLOW_STEPS } from '../data/workflowSteps';
 import { WorkflowStepIllustration } from './WorkflowStepIllustration';
 
@@ -17,13 +18,14 @@ function stageProgress(progress, start, end) {
   return easeOutCubic(clamped);
 }
 
-function SnakeConnector({ direction = 'left-to-right', connectorRef }) {
+function SnakeConnector({ direction = 'left-to-right', connectorRef, reducedMotion = false }) {
   const isLeftToRight = direction === 'left-to-right';
   const d = isLeftToRight
     ? 'M 250,0 C 250,68 750,52 750,120'
     : 'M 750,0 C 750,68 250,52 250,120';
   const startX = isLeftToRight ? 250 : 750;
   const endX = isLeftToRight ? 750 : 250;
+  const initialOffset = reducedMotion ? '0' : '100';
 
   return (
     <div
@@ -44,7 +46,19 @@ function SnakeConnector({ direction = 'left-to-right', connectorRef }) {
           strokeOpacity="0.18"
           strokeWidth="2.5"
           strokeDasharray="6 8"
-          vectorEffect="non-scaling-stroke"
+        />
+        {/* Soft indigo outer glow trail */}
+        <path
+          data-role="snake-trail"
+          d={d}
+          fill="none"
+          stroke="#100382"
+          strokeWidth="10"
+          strokeOpacity="0.3"
+          strokeLinecap="round"
+          pathLength="100"
+          strokeDasharray="100 105"
+          strokeDashoffset={initialOffset}
         />
         {/* Active scroll-drawn cobalt snake spine */}
         <path
@@ -52,26 +66,11 @@ function SnakeConnector({ direction = 'left-to-right', connectorRef }) {
           d={d}
           fill="none"
           stroke="#0421CF"
-          strokeWidth="3.5"
+          strokeWidth="4"
           strokeLinecap="round"
-          pathLength="1"
-          strokeDasharray="1"
-          strokeDashoffset="0"
-          vectorEffect="non-scaling-stroke"
-        />
-        {/* Soft indigo outer trail */}
-        <path
-          data-role="snake-trail"
-          d={d}
-          fill="none"
-          stroke="#100382"
-          strokeWidth="10"
-          strokeOpacity="0.32"
-          strokeLinecap="round"
-          pathLength="1"
-          strokeDasharray="1"
-          strokeDashoffset="0"
-          vectorEffect="non-scaling-stroke"
+          pathLength="100"
+          strokeDasharray="100 105"
+          strokeDashoffset={initialOffset}
         />
         {/* Start & end anchor dots */}
         <circle
@@ -79,7 +78,7 @@ function SnakeConnector({ direction = 'left-to-right', connectorRef }) {
           cx={startX}
           cy="2"
           r="5"
-          fill="#0421CF"
+          fill={reducedMotion ? '#0421CF' : 'var(--theme-surface-elevated)'}
           stroke="var(--theme-fg)"
           strokeOpacity="0.35"
           strokeWidth="1.5"
@@ -89,7 +88,7 @@ function SnakeConnector({ direction = 'left-to-right', connectorRef }) {
           cx={endX}
           cy="118"
           r="5"
-          fill="#0421CF"
+          fill={reducedMotion ? '#0421CF' : 'var(--theme-surface-elevated)'}
           stroke="var(--theme-fg)"
           strokeOpacity="0.35"
           strokeWidth="1.5"
@@ -102,9 +101,10 @@ function SnakeConnector({ direction = 'left-to-right', connectorRef }) {
 export function WorkflowStepsSection({
   steps = WORKFLOW_STEPS,
   status = 'ready',
-  errorMessage = 'Gagal memuat tahapan kerja.',
+  errorMessage,
   onRetry,
 }) {
+  const { pick, localize } = useLanguage();
   const sectionRef = useRef(null);
   const portalRef = useRef(null);
   const snakeRef = useRef(null);
@@ -134,6 +134,9 @@ export function WorkflowStepsSection({
     let targetWave = 0;
     let currentSnake = 0;
     let targetSnake = 0;
+    const connectorCount = Math.max(0, steps.length - 1);
+    const currentConnectors = new Array(connectorCount).fill(0);
+    const targetConnectors = new Array(connectorCount).fill(0);
     let isNearViewport = false;
     const total = steps.length;
 
@@ -181,16 +184,11 @@ export function WorkflowStepsSection({
           cardEl.classList.toggle('liquid-glass', !isLit);
         }
 
-        if (index < total - 1) {
+        if (index < connectorCount) {
           const connectorEl = connectorRefs.current[index];
           if (connectorEl) {
-            const connectorStart = ((index + 0.35) / total) * 0.85;
-            const connectorEnd = Math.min(1, connectorStart + 0.28);
-            const clamped = Math.max(
-              0,
-              Math.min(1, stageProgress(progress, connectorStart, connectorEnd))
-            );
-            const dashOffset = (1 - clamped).toFixed(4);
+            const clamped = Math.max(0, Math.min(1, currentConnectors[index]));
+            const dashOffset = ((1 - clamped) * 100).toFixed(2);
             const spine = connectorEl.querySelector('[data-role="snake-spine"]');
             const trail = connectorEl.querySelector('[data-role="snake-trail"]');
             const startDot = connectorEl.querySelector('[data-role="snake-start"]');
@@ -199,11 +197,11 @@ export function WorkflowStepsSection({
             trail?.setAttribute('stroke-dashoffset', dashOffset);
             startDot?.setAttribute(
               'fill',
-              clamped > 0.05 ? '#0421CF' : 'var(--theme-surface-elevated)'
+              clamped > 0.02 ? '#0421CF' : 'var(--theme-surface-elevated)'
             );
             endDot?.setAttribute(
               'fill',
-              clamped > 0.92 ? '#0421CF' : 'var(--theme-surface-elevated)'
+              clamped > 0.96 ? '#0421CF' : 'var(--theme-surface-elevated)'
             );
           }
         }
@@ -211,34 +209,59 @@ export function WorkflowStepsSection({
     };
 
     const computeTargets = () => {
+      const vh = Math.max(1, window.innerHeight);
+
       const portal = portalRef.current;
       if (portal) {
         const rect = portal.getBoundingClientRect();
-        const leadIn = window.innerHeight * 0.45;
-        const travel = Math.max(
-          1,
-          portal.offsetHeight - window.innerHeight + leadIn
-        );
+        const leadIn = vh * 0.45;
+        const travel = Math.max(1, portal.offsetHeight - vh + leadIn);
         targetWave = Math.max(0, Math.min(1, (leadIn - rect.top) / travel));
       }
 
       const snake = snakeRef.current;
       if (snake) {
         const rect = snake.getBoundingClientRect();
-        const startOffset = window.innerHeight * 0.78;
-        const span = Math.max(1, rect.height - window.innerHeight * 0.15);
+        const startOffset = vh * 0.78;
+        const span = Math.max(1, rect.height - vh * 0.15);
         const raw = (startOffset - rect.top) / span;
         targetSnake = Math.max(0, Math.min(1, raw));
+      }
+
+      const drawStartY = vh * 0.8;
+      const drawEndY = vh * 0.32;
+      const drawRange = Math.max(1, drawStartY - drawEndY);
+      for (let index = 0; index < connectorCount; index += 1) {
+        const connectorEl = connectorRefs.current[index];
+        if (!connectorEl) continue;
+        const rect = connectorEl.getBoundingClientRect();
+        const raw = (drawStartY - rect.top) / drawRange;
+        targetConnectors[index] = Math.max(0, Math.min(1, raw));
       }
     };
 
     const tick = () => {
       const waveDiff = targetWave - currentWave;
       const snakeDiff = targetSnake - currentSnake;
+      let maxConnectorDiff = 0;
 
-      if (Math.abs(waveDiff) < 0.002 && Math.abs(snakeDiff) < 0.002) {
+      for (let i = 0; i < connectorCount; i += 1) {
+        const diff = targetConnectors[i] - currentConnectors[i];
+        if (Math.abs(diff) > maxConnectorDiff) {
+          maxConnectorDiff = Math.abs(diff);
+        }
+      }
+
+      if (
+        Math.abs(waveDiff) < 0.002 &&
+        Math.abs(snakeDiff) < 0.002 &&
+        maxConnectorDiff < 0.002
+      ) {
         currentWave = targetWave;
         currentSnake = targetSnake;
+        for (let i = 0; i < connectorCount; i += 1) {
+          currentConnectors[i] = targetConnectors[i];
+        }
         applyWave(currentWave);
         applySnake(currentSnake);
         rafId = 0;
@@ -247,6 +270,9 @@ export function WorkflowStepsSection({
 
       currentWave += waveDiff * 0.16;
       currentSnake += snakeDiff * 0.14;
+      for (let i = 0; i < connectorCount; i += 1) {
+        currentConnectors[i] += (targetConnectors[i] - currentConnectors[i]) * 0.18;
+      }
       applyWave(currentWave);
       applySnake(currentSnake);
       rafId = window.requestAnimationFrame(tick);
@@ -255,9 +281,17 @@ export function WorkflowStepsSection({
     const handleScroll = () => {
       if (!isNearViewport) return;
       computeTargets();
+      let hasConnectorDiff = false;
+      for (let i = 0; i < connectorCount; i += 1) {
+        if (Math.abs(targetConnectors[i] - currentConnectors[i]) > 0.001) {
+          hasConnectorDiff = true;
+          break;
+        }
+      }
       if (
         (Math.abs(targetWave - currentWave) > 0.001 ||
-          Math.abs(targetSnake - currentSnake) > 0.001) &&
+          Math.abs(targetSnake - currentSnake) > 0.001 ||
+          hasConnectorDiff) &&
         !rafId
       ) {
         rafId = window.requestAnimationFrame(tick);
@@ -281,6 +315,9 @@ export function WorkflowStepsSection({
     computeTargets();
     currentWave = targetWave;
     currentSnake = targetSnake;
+    for (let i = 0; i < connectorCount; i += 1) {
+      currentConnectors[i] = targetConnectors[i];
+    }
     applyWave(currentWave);
     applySnake(currentSnake);
 
@@ -450,11 +487,10 @@ export function WorkflowStepsSection({
 
       {/* Normal-flow theme-adaptive stage pulled up tightly behind the wave crest */}
       <div
-        className={`relative isolate z-20 overflow-x-clip px-4 pb-24 text-fg sm:px-8 sm:pb-28 ${
-          prefersReducedMotion
-            ? 'border-t border-border bg-bg pt-16'
-            : 'workflow-stage-fade -mt-[78vh] pt-4 sm:-mt-[82vh] sm:pt-6'
-        }`}
+        className={`relative isolate z-20 overflow-x-clip px-4 pb-24 text-fg sm:px-8 sm:pb-28 ${prefersReducedMotion
+          ? 'border-t border-border bg-bg pt-16'
+          : 'workflow-stage-fade -mt-[78vh] pt-4 sm:-mt-[82vh] sm:pt-6'
+          }`}
       >
         <div
           aria-hidden="true"
@@ -482,14 +518,16 @@ export function WorkflowStepsSection({
               id="workflow-steps-heading"
               className="font-display text-4xl font-extrabold leading-[1.06] tracking-[-0.04em] text-fg sm:text-5xl lg:text-6xl"
             >
-              Alur Kerja Terukur
+              {pick('Alur Kerja Terukur', 'Measured Workflow')}
               <span className="mt-1.5 block text-3xl font-bold text-fg-muted sm:text-4xl lg:text-5xl">
-                dari ide ke rilis
+                {pick('dari ide ke rilis', 'from idea to launch')}
               </span>
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-pretty text-sm leading-relaxed text-fg-muted sm:text-base">
-              Empat tahap kerja transparan mulai dari diskusi kebutuhan hingga serah
-              terima dan dukungan garansi layanan.
+              {pick(
+                'Empat tahap kerja transparan mulai dari diskusi kebutuhan hingga serah terima dan dukungan garansi layanan.',
+                'Four transparent stages from initial discovery through final handover and post-launch warranty support.'
+              )}
             </p>
           </div>
 
@@ -500,7 +538,9 @@ export function WorkflowStepsSection({
               aria-live="polite"
               className="mt-14 space-y-6"
             >
-              <span className="sr-only">Memuat langkah pengerjaan...</span>
+              <span className="sr-only">
+                {pick('Memuat langkah pengerjaan...', 'Loading workflow steps...')}
+              </span>
               {Array.from({ length: 4 }).map((_, index) => (
                 <div
                   key={index}
@@ -513,9 +553,15 @@ export function WorkflowStepsSection({
             </div>
           ) : status === 'error' ? (
             <div className="mx-auto mt-14 max-w-md rounded-3xl border border-border bg-surface/90 p-8 text-center">
-              <p className="text-sm font-semibold text-fg">{errorMessage}</p>
+              <p className="text-sm font-semibold text-fg">
+                {errorMessage ??
+                  pick('Gagal memuat tahapan kerja.', 'Failed to load workflow steps.')}
+              </p>
               <p className="mt-1 text-xs text-fg-muted">
-                Periksa sumber data langkah kerja lalu coba muat ulang.
+                {pick(
+                  'Periksa sumber data langkah kerja lalu coba muat ulang.',
+                  'Check your workflow data source and try again.'
+                )}
               </p>
               {onRetry ? (
                 <button
@@ -523,18 +569,23 @@ export function WorkflowStepsSection({
                   onClick={onRetry}
                   className="mt-4 inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg hover:bg-accent-hover"
                 >
-                  Muat Ulang
+                  {pick('Muat Ulang', 'Retry')}
                 </button>
               ) : null}
             </div>
           ) : steps.length === 0 ? (
             <div className="mx-auto mt-14 max-w-md rounded-3xl border border-dashed border-border bg-surface/90 p-8 text-center">
               <p className="text-sm font-semibold text-fg">
-                Belum ada langkah layanan yang ditambahkan.
+                {pick(
+                  'Belum ada langkah layanan yang ditambahkan.',
+                  'No workflow steps added yet.'
+                )}
               </p>
               <p className="mt-1 text-xs text-fg-muted">
-                Tambahkan data pada src/features/home/data/workflowSteps.js untuk
-                menampilkan tahapan di sini.
+                {pick(
+                  'Tambahkan data pada src/features/home/data/workflowSteps.js untuk menampilkan tahapan di sini.',
+                  'Add entries to src/features/home/data/workflowSteps.js to display workflow stages here.'
+                )}
               </p>
             </div>
           ) : (
@@ -549,11 +600,10 @@ export function WorkflowStepsSection({
                   >
                     <div
                       style={{
-                        transform: `scaleX(${
-                          steps.length > 1
-                            ? (mobileActiveIndex / (steps.length - 1)).toFixed(4)
-                            : 1
-                        })`,
+                        transform: `scaleX(${steps.length > 1
+                          ? (mobileActiveIndex / (steps.length - 1)).toFixed(4)
+                          : 1
+                          })`,
                       }}
                       className="h-full w-full origin-left bg-accent transition-transform duration-300 ease-out"
                     />
@@ -561,27 +611,30 @@ export function WorkflowStepsSection({
 
                   <div
                     role="group"
-                    aria-label="Navigasi langkah horizontal"
+                    aria-label={pick('Navigasi langkah horizontal', 'Horizontal step navigation')}
                     className="relative z-10 flex items-center justify-between"
                   >
                     {steps.map((step, index) => {
                       const isReached = index <= mobileActiveIndex;
                       const isCurrent = index === mobileActiveIndex;
+                      const stepTitle = localize(step.title);
                       return (
                         <button
                           key={step.id}
                           type="button"
                           onClick={() => scrollToMobileStep(index)}
-                          aria-label={`Lihat langkah ${step.number}: ${step.title}`}
+                          aria-label={pick(
+                            `Lihat langkah ${step.number}: ${stepTitle}`,
+                            `View step ${step.number}: ${stepTitle}`
+                          )}
                           aria-pressed={isCurrent}
                           aria-current={isCurrent ? 'step' : undefined}
-                          className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border text-xs font-extrabold transition-colors duration-200 ${
-                            isCurrent
-                              ? 'border-secondary bg-accent text-accent-fg shadow-[0_0_20px_rgba(4,33,207,0.35)]'
-                              : isReached
-                                ? 'border-secondary/60 bg-surface-elevated text-fg'
-                                : 'border-border bg-surface text-fg-muted'
-                          }`}
+                          className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border text-xs font-extrabold transition-colors duration-200 ${isCurrent
+                            ? 'border-secondary bg-accent text-accent-fg shadow-[0_0_20px_rgba(4,33,207,0.35)]'
+                            : isReached
+                              ? 'border-secondary/60 bg-surface-elevated text-fg'
+                              : 'border-border bg-surface text-fg-muted'
+                            }`}
                         >
                           {step.number}
                         </button>
@@ -597,22 +650,24 @@ export function WorkflowStepsSection({
                 >
                   {steps.map((step, index) => {
                     const isCurrent = index === mobileActiveIndex;
+                    const stepTitle = localize(step.title);
+                    const stepSummary = localize(step.summary);
+                    const stepCaption = localize(step.caption);
                     return (
                       <li
                         key={step.id}
                         className="w-[84vw] max-w-[360px] shrink-0 snap-center"
                       >
                         <article
-                          className={`flex h-full flex-col overflow-hidden rounded-3xl border transition-colors duration-300 ${
-                            isCurrent ? 'liquid-glass-accent' : 'liquid-glass'
-                          }`}
+                          className={`flex h-full flex-col overflow-hidden rounded-3xl border transition-colors duration-300 ${isCurrent ? 'liquid-glass-accent' : 'liquid-glass'
+                            }`}
                         >
                           <div className="p-2.5 pb-0">
                             <div className="aspect-[560/360] w-full overflow-hidden rounded-2xl bg-primary">
                               {step.imageSrc ? (
                                 <img
                                   src={step.imageSrc}
-                                  alt={`Ilustrasi ${step.title}`}
+                                  alt={pick(`Ilustrasi ${stepTitle}`, `${stepTitle} illustration`)}
                                   width={560}
                                   height={360}
                                   className="size-full object-cover"
@@ -620,7 +675,7 @@ export function WorkflowStepsSection({
                               ) : (
                                 <WorkflowStepIllustration
                                   variant={step.illustrationVariant}
-                                  title={step.title}
+                                  title={stepTitle}
                                 />
                               )}
                             </div>
@@ -633,20 +688,20 @@ export function WorkflowStepsSection({
                                   {step.number}
                                 </span>
                                 <span className="text-xs font-semibold text-accent-text">
-                                  Tahap {step.number} / {String(steps.length).padStart(2, '0')}
+                                  {pick('Tahap', 'Step')} {step.number} / {String(steps.length).padStart(2, '0')}
                                 </span>
                               </div>
 
                               <h3 className="mt-4 font-display text-xl font-bold tracking-[-0.02em] text-fg">
-                                {step.title}
+                                {stepTitle}
                               </h3>
                               <p className="mt-2 text-sm leading-relaxed text-fg-muted">
-                                {step.summary}
+                                {stepSummary}
                               </p>
                             </div>
 
                             <p className="mt-4 border-t border-border pt-3 text-xs font-medium text-accent-text">
-                              {step.caption}
+                              {stepCaption}
                             </p>
                           </div>
                         </article>
@@ -663,10 +718,10 @@ export function WorkflowStepsSection({
                     onClick={() => scrollToMobileStep(mobileActiveIndex - 1)}
                     className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface px-4 text-xs font-semibold text-fg transition-colors hover:bg-surface-elevated disabled:opacity-40"
                   >
-                    Sebelumnya
+                    {pick('Sebelumnya', 'Previous')}
                   </button>
                   <span className="text-xs font-medium text-fg-muted">
-                    Geser atau pilih langkah
+                    {pick('Geser atau pilih langkah', 'Swipe or select a step')}
                   </span>
                   <button
                     type="button"
@@ -674,7 +729,7 @@ export function WorkflowStepsSection({
                     onClick={() => scrollToMobileStep(mobileActiveIndex + 1)}
                     className="inline-flex min-h-11 items-center rounded-xl bg-accent px-4 text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-40"
                   >
-                    Berikutnya
+                    {pick('Berikutnya', 'Next')}
                   </button>
                 </div>
               </div>
@@ -684,6 +739,9 @@ export function WorkflowStepsSection({
                 {steps.map((step, index) => {
                   const isEven = index % 2 === 1;
                   const total = steps.length;
+                  const stepTitle = localize(step.title);
+                  const stepSummary = localize(step.summary);
+                  const stepCaption = localize(step.caption);
 
                   return (
                     <li key={step.id} className="relative">
@@ -698,43 +756,41 @@ export function WorkflowStepsSection({
                           ref={(el) => {
                             stepCardRefs.current[index] = el;
                           }}
-                          className={`rounded-3xl border p-7 transition-colors duration-300 ${
-                            prefersReducedMotion ? 'liquid-glass-accent' : 'liquid-glass'
-                          } ${isEven ? 'lg:order-2' : 'lg:order-1'}`}
+                          className={`rounded-3xl border p-7 transition-colors duration-300 ${prefersReducedMotion ? 'liquid-glass-accent' : 'liquid-glass'
+                            } ${isEven ? 'lg:order-2' : 'lg:order-1'}`}
                         >
                           <div className="flex items-center justify-between gap-3">
                             <span className="inline-flex h-10 min-w-10 items-center justify-center rounded-xl bg-accent px-3 text-xs font-extrabold text-accent-fg">
                               {step.number}
                             </span>
                             <span className="text-xs font-semibold text-accent-text">
-                              Tahap {step.number} / {String(total).padStart(2, '0')}
+                              {pick('Tahap', 'Step')} {step.number} / {String(total).padStart(2, '0')}
                             </span>
                           </div>
 
                           <h3 className="mt-5 font-display text-[1.65rem] font-bold tracking-[-0.02em] text-fg">
-                            {step.title}
+                            {stepTitle}
                           </h3>
 
                           <p className="mt-3 text-base leading-relaxed text-fg-muted">
-                            {step.summary}
+                            {stepSummary}
                           </p>
 
                           <p className="mt-4 border-t border-border pt-3.5 text-xs font-medium text-accent-text">
-                            {step.caption}
+                            {stepCaption}
                           </p>
                         </div>
 
                         {/* Step illustration container (opposite side of snake bend) */}
                         <div
-                          className={`liquid-glass overflow-hidden rounded-3xl border p-2.5 ${
-                            isEven ? 'lg:order-1' : 'lg:order-2'
-                          }`}
+                          className={`liquid-glass overflow-hidden rounded-3xl border p-2.5 ${isEven ? 'lg:order-1' : 'lg:order-2'
+                            }`}
                         >
                           <div className="aspect-[560/360] w-full overflow-hidden rounded-2xl bg-primary">
                             {step.imageSrc ? (
                               <img
                                 src={step.imageSrc}
-                                alt={`Ilustrasi ${step.title}`}
+                                alt={pick(`Ilustrasi ${stepTitle}`, `${stepTitle} illustration`)}
                                 width={560}
                                 height={360}
                                 className="size-full object-cover"
@@ -742,7 +798,7 @@ export function WorkflowStepsSection({
                             ) : (
                               <WorkflowStepIllustration
                                 variant={step.illustrationVariant}
-                                title={step.title}
+                                title={stepTitle}
                               />
                             )}
                           </div>
@@ -753,6 +809,7 @@ export function WorkflowStepsSection({
                       {index < steps.length - 1 ? (
                         <SnakeConnector
                           direction={isEven ? 'right-to-left' : 'left-to-right'}
+                          reducedMotion={prefersReducedMotion}
                           connectorRef={(el) => {
                             connectorRefs.current[index] = el;
                           }}

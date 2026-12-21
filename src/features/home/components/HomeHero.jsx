@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GravityStarsBackground } from '@/components/animate-ui/backgrounds/gravity-stars';
+import { useLanguage } from '@/i18n';
 import { SHOWCASE_ITEMS } from '../data/showcaseItems';
 import { ShowcaseCardArt } from './ShowcaseCardArt';
 import { ShowcaseModal } from './ShowcaseModal';
@@ -7,9 +8,10 @@ import { ShowcaseModal } from './ShowcaseModal';
 export function HomeHero({
   items = SHOWCASE_ITEMS,
   status = 'ready',
-  errorMessage = 'Could not load showcase reels.',
+  errorMessage,
   onRetry,
 }) {
+  const { pick, localize } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(null);
   const [isMarqueeInView, setIsMarqueeInView] = useState(true);
   const marqueeViewportRef = useRef(null);
@@ -70,21 +72,26 @@ export function HomeHero({
       {/* Hero typographic centerpiece with clearance for fixed Navbar */}
       <div className="relative z-20 mx-auto flex w-full max-w-4xl flex-col items-center px-4 pt-24 text-center sm:px-6 sm:pt-28">
         <p className="inline-flex items-center rounded-full border border-border bg-surface/85 px-4 py-1.5 text-xs font-medium text-fg-muted">
-          ScaleMind Showcase · {items.length} Interactive Preview Slots
+          {pick(
+            `ScaleMind Showcase · ${items.length} Slot Pratinjau Interaktif`,
+            `ScaleMind Showcase · ${items.length} Interactive Preview Slots`
+          )}
         </p>
 
         <h1
           id="home-hero-heading"
           className="mt-5 max-w-3xl text-balance font-display text-4xl font-extrabold leading-[1.03] tracking-[-0.04em] text-fg sm:text-6xl lg:text-[4.5rem]"
         >
-          Engage Audiences
+          {pick('Tarik Perhatian Audiens', 'Engage Audiences')}
           <br />
-          with Sharp Visuals
+          {pick('dengan Visual Tajam', 'with Sharp Visuals')}
         </h1>
 
         <p className="mt-4 max-w-xl text-pretty text-sm leading-relaxed text-fg-muted sm:text-base">
-          Build high-impact short-form reels and visual stories tuned to hold focus across
-          dark and light surfaces from the very first frame.
+          {pick(
+            'Bangun reel singkat dan cerita visual berdampak tinggi yang dirancang menjaga fokus di tampilan gelap maupun terang sejak frame pertama.',
+            'Build high-impact short-form reels and visual stories tuned to hold focus across dark and light surfaces from the very first frame.'
+          )}
         </p>
       </div>
 
@@ -107,7 +114,7 @@ export function HomeHero({
             onClick={(event) => handleOpenModal(featuredIndex, event.currentTarget)}
             className="pointer-events-auto inline-flex min-h-12 items-center justify-center rounded-full bg-accent px-8 text-sm font-semibold text-accent-fg shadow-[0_12px_32px_rgba(4,33,207,0.38)] transition-all duration-150 hover:bg-accent-hover hover:shadow-[0_16px_38px_rgba(4,33,207,0.48)] active:scale-[0.98] disabled:opacity-50 sm:min-h-[52px] sm:px-10 sm:text-base"
           >
-            Open Showcase Reel
+            {pick('Buka Showcase Reel', 'Open Showcase Reel')}
           </button>
         </div>
 
@@ -118,7 +125,9 @@ export function HomeHero({
             aria-live="polite"
             className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 pt-28 pb-10 sm:grid-cols-4 lg:grid-cols-7"
           >
-            <span className="sr-only">Loading showcase reels...</span>
+            <span className="sr-only">
+              {pick('Memuat showcase reel...', 'Loading showcase reels...')}
+            </span>
             {Array.from({ length: 7 }).map((_, index) => (
               <div
                 key={index}
@@ -128,9 +137,15 @@ export function HomeHero({
           </div>
         ) : status === 'error' ? (
           <div className="relative z-30 mx-auto my-28 max-w-md rounded-2xl border border-border bg-surface p-6 text-center">
-            <p className="text-sm font-semibold text-fg">{errorMessage}</p>
+            <p className="text-sm font-semibold text-fg">
+              {errorMessage ??
+                pick('Gagal memuat showcase reel.', 'Could not load showcase reels.')}
+            </p>
             <p className="mt-1 text-xs text-fg-muted">
-              Check your media source and try loading the showcase again.
+              {pick(
+                'Periksa sumber media Anda lalu coba muat ulang showcase.',
+                'Check your media source and try loading the showcase again.'
+              )}
             </p>
             {onRetry ? (
               <button
@@ -138,18 +153,20 @@ export function HomeHero({
                 onClick={onRetry}
                 className="mt-4 inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg hover:bg-accent-hover"
               >
-                Retry Showcase
+                {pick('Muat Ulang Showcase', 'Retry Showcase')}
               </button>
             ) : null}
           </div>
         ) : items.length === 0 ? (
           <div className="relative z-30 mx-auto my-28 max-w-md rounded-2xl border border-border bg-surface p-6 text-center">
             <p className="text-sm font-semibold text-fg">
-              No showcase reels added yet.
+              {pick('Belum ada showcase reel yang ditambahkan.', 'No showcase reels added yet.')}
             </p>
             <p className="mt-1 text-xs text-fg-muted">
-              Add entries to src/features/home/data/showcaseItems.js to populate the
-              fanned showcase deck.
+              {pick(
+                'Tambahkan entri ke src/features/home/data/showcaseItems.js untuk mengisi dek pratinjau.',
+                'Add entries to src/features/home/data/showcaseItems.js to populate the fanned showcase deck.'
+              )}
             </p>
           </div>
         ) : (
@@ -167,41 +184,48 @@ export function HomeHero({
                   aria-hidden={copyIndex === 1 ? 'true' : undefined}
                   className="flex shrink-0 items-center gap-3.5 pr-3.5 pt-6 pb-8 sm:gap-4 sm:pr-4"
                 >
-                  {items.map((item, index) => (
-                    <button
-                      key={`${copyIndex}-${item.id}`}
-                      type="button"
-                      tabIndex={copyIndex === 1 ? -1 : 0}
-                      onClick={(event) => handleOpenModal(index, event.currentTarget)}
-                      aria-label={`Inspect ${item.title} (${item.category})`}
-                      className={`group relative aspect-[3/4] w-[190px] shrink-0 overflow-hidden rounded-2xl border border-border bg-surface text-left transition-transform duration-200 ease-out hover:z-20 hover:-translate-y-2 focus-visible:z-20 sm:w-[215px] md:w-[230px] lg:w-[245px] xl:w-[260px] ${item.rotationClass}`}
-                    >
-                      {item.imageSrc ? (
-                        <img
-                          src={item.imageSrc}
-                          alt={item.title}
-                          width={300}
-                          height={420}
-                          fetchPriority={copyIndex === 0 && item.featured ? 'high' : 'auto'}
-                          className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                        />
-                      ) : (
-                        <div className="size-full transition-transform duration-300 group-hover:scale-[1.03]">
-                          <ShowcaseCardArt
-                            variant={item.artVariant}
-                            title={item.title}
-                            slot={item.slot}
+                  {items.map((item, index) => {
+                    const itemTitle = localize(item.title);
+                    const itemCategory = localize(item.category);
+                    return (
+                      <button
+                        key={`${copyIndex}-${item.id}`}
+                        type="button"
+                        tabIndex={copyIndex === 1 ? -1 : 0}
+                        onClick={(event) => handleOpenModal(index, event.currentTarget)}
+                        aria-label={pick(
+                          `Lihat ${itemTitle} (${itemCategory})`,
+                          `Inspect ${itemTitle} (${itemCategory})`
+                        )}
+                        className={`group relative aspect-[3/4] w-[190px] shrink-0 overflow-hidden rounded-2xl border border-border bg-surface text-left transition-transform duration-200 ease-out hover:z-20 hover:-translate-y-2 focus-visible:z-20 sm:w-[215px] md:w-[230px] lg:w-[245px] xl:w-[260px] ${item.rotationClass}`}
+                      >
+                        {item.imageSrc ? (
+                          <img
+                            src={item.imageSrc}
+                            alt={itemTitle}
+                            width={300}
+                            height={420}
+                            fetchPriority={copyIndex === 0 && item.featured ? 'high' : 'auto'}
+                            className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                           />
-                        </div>
-                      )}
+                        ) : (
+                          <div className="size-full transition-transform duration-300 group-hover:scale-[1.03]">
+                            <ShowcaseCardArt
+                              variant={item.artVariant}
+                              title={itemTitle}
+                              slot={item.slot}
+                            />
+                          </div>
+                        )}
 
-                      <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/90 via-primary/50 to-transparent px-3 pt-8 pb-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-                        <span className="block truncate text-xs font-semibold text-light">
-                          {item.title}
+                        <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/90 via-primary/50 to-transparent px-3 pt-8 pb-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+                          <span className="block truncate text-xs font-semibold text-light">
+                            {itemTitle}
+                          </span>
                         </span>
-                      </span>
-                    </button>
-                  ))}
+                      </button>
+                    );
+                  })}
                 </div>
               ))}
             </div>

@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n';
+
 function SocialIcon({ type }) {
   switch (type) {
     case 'github':
@@ -29,17 +31,20 @@ function SocialIcon({ type }) {
 }
 
 export function TeamMemberCard({ member }) {
+  const { localize } = useLanguage();
   const socials = Array.isArray(member.socials) ? member.socials : [];
+  const memberName = localize(member.name);
+  const memberRole = localize(member.role);
 
   return (
-    <article className="liquid-glass group relative flex min-h-[340px] flex-col items-center justify-start overflow-hidden rounded-2xl border px-6 pt-9 pb-24 text-center transition-all duration-300 ease-out hover:-translate-y-2 hover:border-secondary/50 focus-within:-translate-y-2 focus-within:border-secondary/50 md:pb-12">
+    <article className="liquid-glass-inverted group relative flex min-h-[340px] flex-col items-center justify-start overflow-hidden rounded-2xl border px-6 pt-9 pb-24 text-center text-light transition-all duration-300 ease-out hover:-translate-y-2 hover:border-secondary/75 focus-within:-translate-y-2 focus-within:border-secondary/75 md:pb-12 dark:text-primary">
       {/* Large centered circular avatar with hover zoom + crisp ring */}
       <div className="relative z-10 transition-transform duration-300 ease-out md:group-hover:-translate-y-1.5 md:group-focus-within:-translate-y-1.5">
-        <div className="mx-auto size-36 overflow-hidden rounded-full border-2 border-border bg-bg shadow-sm transition-all duration-300 ease-out group-hover:scale-105 group-hover:border-secondary group-hover:shadow-[0_10px_26px_rgba(4,33,207,0.25)] group-focus-within:scale-105 group-focus-within:border-secondary">
+        <div className="mx-auto size-36 overflow-hidden rounded-full border-2 border-light/18 bg-primary shadow-sm transition-all duration-300 ease-out group-hover:scale-105 group-hover:border-secondary group-hover:shadow-[0_10px_26px_rgba(4,33,207,0.32)] group-focus-within:scale-105 group-focus-within:border-secondary dark:border-primary/18 dark:bg-light">
           {member.photoSrc ? (
             <img
               src={member.photoSrc}
-              alt={member.name}
+              alt={memberName}
               width={144}
               height={144}
               className="size-full object-cover"
@@ -62,16 +67,16 @@ export function TeamMemberCard({ member }) {
 
       {/* Centered name & role sliding gently upward on hover to make room for the rising dome */}
       <div className="relative z-10 mt-6 transition-transform duration-300 ease-out md:group-hover:-translate-y-5 md:group-focus-within:-translate-y-5">
-        <h3 className="font-display text-lg font-extrabold tracking-[0.06em] text-fg uppercase">
-          {member.name}
+        <h3 className="font-display text-lg font-extrabold tracking-[0.06em] text-light uppercase dark:text-primary">
+          {memberName}
         </h3>
-        <p className="mt-1 text-xs font-medium text-fg-muted sm:text-sm">
-          {member.role}
+        <p className="mt-1 text-xs font-medium text-[#A0A0AC] sm:text-sm dark:text-[#42424A]">
+          {memberRole}
         </p>
       </div>
 
-      {/* Curved rising bottom liquid-glass dome holding GitHub, LinkedIn, Instagram icons */}
-      <div className="liquid-glass-accent absolute inset-x-[-14%] -bottom-4 z-20 flex h-28 items-center justify-center rounded-t-[50%] border-t pt-2 transition-all duration-300 ease-out md:translate-y-full md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100">
+      {/* Curved rising bottom dome holding GitHub, LinkedIn, Instagram icons */}
+      <div className="absolute inset-x-[-14%] -bottom-4 z-20 flex h-28 items-center justify-center rounded-t-[50%] border-t border-light/18 bg-[#121426]/95 pt-2 backdrop-blur-md transition-all duration-300 ease-out md:translate-y-full md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 dark:border-primary/16 dark:bg-[#E7E9F6]/95">
         <div className="flex items-center justify-center gap-2.5 pb-3">
           {socials.map((social) => (
             <a
@@ -79,8 +84,8 @@ export function TeamMemberCard({ member }) {
               href={social.href}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${social.label} ${member.name}`}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-fg/80 transition-colors hover:bg-bg/80 hover:text-accent-text active:scale-95"
+              aria-label={`${social.label} ${memberName}`}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-light/85 transition-colors hover:bg-light/15 hover:text-[#8096FF] active:scale-95 dark:text-primary/85 dark:hover:bg-primary/10 dark:hover:text-secondary"
             >
               <SocialIcon type={social.icon} />
             </a>

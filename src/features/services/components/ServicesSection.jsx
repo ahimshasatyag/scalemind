@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '@/i18n';
 import { SERVICE_ITEMS } from '../data/serviceItems';
 import { ServiceDetailModal } from './ServiceDetailModal';
 import { ServiceIcon } from './ServiceIcon';
@@ -9,9 +10,10 @@ const STICKY_TOP_PX = [96, 128, 160];
 export function ServicesSection({
   items = SERVICE_ITEMS,
   status = 'ready',
-  errorMessage = 'Gagal memuat daftar layanan.',
+  errorMessage,
   onRetry,
 }) {
+  const { pick, localize } = useLanguage();
   const sectionRef = useRef(null);
   const stackRef = useRef(null);
   const cardRefs = useRef([]);
@@ -180,24 +182,28 @@ export function ServicesSection({
           {/* Left sticky editorial summary & vertical service index */}
           <div className="lg:sticky lg:top-24 lg:col-span-4">
             <p className="text-xs font-semibold tracking-[0.14em] text-accent-text uppercase">
-              Layanan ScaleMind
+              {pick('Layanan ScaleMind', 'ScaleMind Services')}
             </p>
             <h2
               id="services-heading"
               className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-[-0.04em] text-fg sm:text-5xl"
             >
-              Solusi Digital
-              <span className="mt-1 block text-fg-muted">sesuai target Anda</span>
+              {pick('Solusi Digital', 'Digital Solutions')}
+              <span className="mt-1 block text-fg-muted">
+                {pick('sesuai target Anda', 'tailored to your goals')}
+              </span>
             </h2>
             <p className="mt-4 max-w-sm text-pretty text-sm leading-relaxed text-fg-muted sm:text-base">
-              Tiga layanan inti mulai dari perancangan antarmuka, pengembangan
-              website, hingga aplikasi mobile siap rilis.
+              {pick(
+                'Tiga layanan inti mulai dari perancangan antarmuka, pengembangan website, hingga aplikasi mobile siap rilis.',
+                'Three core services covering interface design, web development, and launch-ready mobile applications.'
+              )}
             </p>
 
             {/* Interactive vertical service index */}
             {status === 'ready' && items.length > 0 ? (
               <nav
-                aria-label="Daftar layanan"
+                aria-label={pick('Daftar layanan', 'Service list')}
                 className="mt-8 hidden space-y-2 lg:block"
               >
                 {items.map((service, index) => {
@@ -223,11 +229,11 @@ export function ServicesSection({
                           {service.code}
                         </span>
                         <span className="font-display text-sm font-bold">
-                          {service.title}
+                          {localize(service.title)}
                         </span>
                       </span>
                       <span className="text-xs text-fg-muted">
-                        {service.subtitle}
+                        {localize(service.subtitle)}
                       </span>
                     </button>
                   );
@@ -240,7 +246,9 @@ export function ServicesSection({
           <div className="lg:col-span-8">
             {status === 'loading' ? (
               <div role="status" aria-live="polite" className="space-y-6">
-                <span className="sr-only">Memuat daftar layanan...</span>
+                <span className="sr-only">
+                  {pick('Memuat daftar layanan...', 'Loading services...')}
+                </span>
                 {Array.from({ length: 3 }).map((_, idx) => (
                   <div
                     key={idx}
@@ -250,9 +258,15 @@ export function ServicesSection({
               </div>
             ) : status === 'error' ? (
               <div className="rounded-3xl border border-border bg-surface p-8 text-center">
-                <p className="text-sm font-semibold text-fg">{errorMessage}</p>
+                <p className="text-sm font-semibold text-fg">
+                  {errorMessage ??
+                    pick('Gagal memuat daftar layanan.', 'Failed to load services.')}
+                </p>
                 <p className="mt-1 text-xs text-fg-muted">
-                  Periksa sumber data layanan dan coba muat ulang.
+                  {pick(
+                    'Periksa sumber data layanan dan coba muat ulang.',
+                    'Check your service data source and try again.'
+                  )}
                 </p>
                 {onRetry ? (
                   <button
@@ -260,17 +274,20 @@ export function ServicesSection({
                     onClick={onRetry}
                     className="mt-4 inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg hover:bg-accent-hover"
                   >
-                    Muat Ulang
+                    {pick('Muat Ulang', 'Retry')}
                   </button>
                 ) : null}
               </div>
             ) : items.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-border bg-surface p-8 text-center">
                 <p className="text-sm font-semibold text-fg">
-                  Belum ada layanan yang ditambahkan.
+                  {pick('Belum ada layanan yang ditambahkan.', 'No services added yet.')}
                 </p>
                 <p className="mt-1 text-xs text-fg-muted">
-                  Tambahkan data pada src/features/services/data/serviceItems.js.
+                  {pick(
+                    'Tambahkan data pada src/features/services/data/serviceItems.js.',
+                    'Add entries to src/features/services/data/serviceItems.js.'
+                  )}
                 </p>
               </div>
             ) : (
@@ -281,6 +298,9 @@ export function ServicesSection({
                 {items.map((service, index) => {
                   const stickyOffset =
                     STICKY_TOP_OFFSETS[index] ?? 'lg:top-40';
+                  const serviceTitle = localize(service.title);
+                  const serviceSubtitle = localize(service.subtitle);
+                  const serviceDescription = localize(service.description);
 
                   return (
                     <div
@@ -331,17 +351,17 @@ export function ServicesSection({
                             </div>
 
                             <span className="rounded-full border border-border bg-bg/75 px-3.5 py-1.5 text-xs font-medium text-fg-muted">
-                              {service.subtitle}
+                              {serviceSubtitle}
                             </span>
                           </div>
 
                           <div className="mt-12 grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
                             <div className="max-w-xl">
                               <h3 className="font-display text-2xl font-extrabold tracking-tight text-fg sm:text-3xl">
-                                {service.title}
+                                {serviceTitle}
                               </h3>
                               <p className="mt-3 text-sm leading-relaxed text-fg-muted sm:text-base">
-                                {service.description}
+                                {serviceDescription}
                               </p>
                             </div>
 
@@ -350,10 +370,13 @@ export function ServicesSection({
                               onClick={(event) =>
                                 handleOpenModal(index, event.currentTarget)
                               }
-                              aria-label={`Lihat rincian layanan ${service.title}`}
+                              aria-label={pick(
+                                `Lihat rincian layanan ${serviceTitle}`,
+                                `View details for ${serviceTitle}`
+                              )}
                               className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-6 text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-hover active:scale-95 sm:text-sm"
                             >
-                              Lihat Rincian
+                              {pick('Lihat Rincian', 'View Details')}
                             </button>
                           </div>
                         </div>

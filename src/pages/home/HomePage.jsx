@@ -1,4 +1,5 @@
-import { Navbar } from '@/components/layout';
+import { Footer, Navbar } from '@/components/layout';
+import { BackToTopButton } from '@/components/shared';
 import { ContactSection } from '@/features/contact';
 import {
   CertificationTrustSection,
@@ -31,21 +32,26 @@ export function HomePage() {
         {/* Stage 4: Vertical parallax Services section (Website, Mobile, Desain) */}
         <ServicesSection />
 
-        {/* Stage 5: Rectangular inversion transition + 3-column alternating Testimonials */}
+        {/* Stage 5 + 6: Rectangular inversion transition + Testimonials & Our Team sharing the inverted container */}
         <TestimonialsSection />
-
-        {/* Stage 6: Tilted entry Our Team section */}
         <OurTeamSection />
 
-        {/* Stage 7: 4-plan Pricing section (Website, Mobile, Desain, Website & Mobile) */}
+        {/* Stage 7: Tilted entry 4-plan Pricing section (Website, Mobile, Desain, Website & Mobile) */}
         <PricingSection />
 
-        {/* Stage 8: Full-color Other Products showcase with concave notch cards */}
-        <OtherProductsSection />
-
-        {/* Stage 9: Contact section with MorphSubmitButton */}
-        <ContactSection />
+        {/* Stage 8 + 9: Pinned Other Products section covered by rising Contact curtain */}
+        <div className="relative">
+          <div className="relative z-10 lg:sticky lg:top-0">
+            <OtherProductsSection />
+          </div>
+          <div className="relative z-20 bg-bg shadow-[0_-24px_60px_rgba(8,8,8,0.14)] dark:shadow-[0_-24px_60px_rgba(0,0,0,0.65)]">
+            <ContactSection />
+            <Footer />
+          </div>
+        </div>
       </main>
+
+      <BackToTopButton />
     </div>
   );
 }

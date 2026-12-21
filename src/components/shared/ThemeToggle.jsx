@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { getTheme, toggleThemeSmooth } from '@/theme/theme';
 import { Button } from '@/components/ui';
+import { useLanguage } from '@/i18n';
 
 export function ThemeToggle({ className = '', showLabel = true }) {
+  const { pick } = useLanguage();
   const [theme, setTheme] = useState(() => getTheme());
 
   useEffect(() => {
@@ -35,7 +37,11 @@ export function ThemeToggle({ className = '', showLabel = true }) {
       size="sm"
       onClick={handleToggle}
       aria-pressed={theme === 'dark'}
-      aria-label={theme === 'dark' ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}
+      aria-label={
+        theme === 'dark'
+          ? pick('Beralih ke mode terang', 'Switch to light mode')
+          : pick('Beralih ke mode gelap', 'Switch to dark mode')
+      }
       className={className}
     >
       <span className="relative size-4 shrink-0" aria-hidden="true">

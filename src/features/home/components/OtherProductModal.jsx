@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
+import { useLanguage } from '@/i18n';
 import { OtherProductArt } from './OtherProductArt';
 
 export function OtherProductModal({ products, activeIndex, onClose, onSelectIndex }) {
+  const { pick, localize } = useLanguage();
   const closeBtnRef = useRef(null);
   const product = activeIndex !== null ? products[activeIndex] : null;
 
@@ -26,6 +28,9 @@ export function OtherProductModal({ products, activeIndex, onClose, onSelectInde
 
   if (!product) return null;
 
+  const productTitle = localize(product.title);
+  const productDescription = localize(product.description);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-primary/80 p-4 backdrop-blur-sm"
@@ -41,7 +46,7 @@ export function OtherProductModal({ products, activeIndex, onClose, onSelectInde
           {product.imageSrc ? (
             <img
               src={product.imageSrc}
-              alt={product.title}
+              alt={productTitle}
               width={640}
               height={360}
               className="size-full object-cover"
@@ -49,7 +54,7 @@ export function OtherProductModal({ products, activeIndex, onClose, onSelectInde
           ) : (
             <OtherProductArt
               variant={product.artVariant}
-              title={product.title}
+              title={productTitle}
             />
           )}
         </div>
@@ -58,13 +63,13 @@ export function OtherProductModal({ products, activeIndex, onClose, onSelectInde
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-xs font-semibold tracking-[0.14em] text-accent-text uppercase">
-                Other Product · Slot {product.slot}
+                {pick('Produk Lainnya', 'Other Product')} · Slot {product.slot}
               </p>
               <h3
                 id="other-product-modal-title"
                 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-fg"
               >
-                {product.title}
+                {productTitle}
               </h3>
             </div>
 
@@ -72,7 +77,7 @@ export function OtherProductModal({ products, activeIndex, onClose, onSelectInde
               ref={closeBtnRef}
               type="button"
               onClick={onClose}
-              aria-label="Tutup pratinjau produk"
+              aria-label={pick('Tutup pratinjau produk', 'Close product preview')}
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border bg-bg/80 text-fg transition-colors hover:bg-surface-elevated active:scale-95"
             >
               <svg
@@ -89,7 +94,7 @@ export function OtherProductModal({ products, activeIndex, onClose, onSelectInde
           </div>
 
           <p className="mt-3 text-sm leading-relaxed text-fg-muted sm:text-base">
-            {product.description}
+            {productDescription}
           </p>
 
           <div className="mt-4 flex flex-wrap gap-2">
@@ -114,14 +119,14 @@ export function OtherProductModal({ products, activeIndex, onClose, onSelectInde
                 }
                 className="inline-flex min-h-11 items-center rounded-xl border border-border bg-bg/80 px-4 text-xs font-semibold text-fg hover:bg-surface-elevated"
               >
-                Sebelumnya
+                {pick('Sebelumnya', 'Previous')}
               </button>
               <button
                 type="button"
                 onClick={() => onSelectIndex((activeIndex + 1) % products.length)}
                 className="inline-flex min-h-11 items-center rounded-xl border border-border bg-bg/80 px-4 text-xs font-semibold text-fg hover:bg-surface-elevated"
               >
-                Berikutnya
+                {pick('Berikutnya', 'Next')}
               </button>
             </div>
 
@@ -132,7 +137,7 @@ export function OtherProductModal({ products, activeIndex, onClose, onSelectInde
                 rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center rounded-full bg-accent px-6 text-xs font-semibold text-accent-fg hover:bg-accent-hover"
               >
-                Kunjungi Produk
+                {pick('Kunjungi Produk', 'Visit Product')}
               </a>
             ) : (
               <button
@@ -140,7 +145,7 @@ export function OtherProductModal({ products, activeIndex, onClose, onSelectInde
                 onClick={onClose}
                 className="inline-flex min-h-11 items-center rounded-full bg-accent px-6 text-xs font-semibold text-accent-fg hover:bg-accent-hover"
               >
-                Tutup
+                {pick('Tutup', 'Close')}
               </button>
             )}
           </div>

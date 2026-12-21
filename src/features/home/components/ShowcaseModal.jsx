@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
+import { useLanguage } from '@/i18n';
 import { ShowcaseCardArt } from './ShowcaseCardArt';
 
 export function ShowcaseModal({ items, activeIndex, onClose, onSelectIndex }) {
+  const { pick, localize } = useLanguage();
   const closeButtonRef = useRef(null);
   const item = activeIndex !== null ? items[activeIndex] : null;
 
@@ -26,6 +28,10 @@ export function ShowcaseModal({ items, activeIndex, onClose, onSelectIndex }) {
 
   if (!item) return null;
 
+  const itemTitle = localize(item.title);
+  const itemCategory = localize(item.category);
+  const itemDescription = localize(item.description);
+
   const handlePrev = () => {
     onSelectIndex((activeIndex - 1 + items.length) % items.length);
   };
@@ -49,7 +55,7 @@ export function ShowcaseModal({ items, activeIndex, onClose, onSelectIndex }) {
           {item.imageSrc ? (
             <img
               src={item.imageSrc}
-              alt={item.title}
+              alt={itemTitle}
               width={300}
               height={420}
               className="size-full object-cover"
@@ -57,7 +63,7 @@ export function ShowcaseModal({ items, activeIndex, onClose, onSelectIndex }) {
           ) : (
             <ShowcaseCardArt
               variant={item.artVariant}
-              title={item.title}
+              title={itemTitle}
               slot={item.slot}
             />
           )}
@@ -74,7 +80,7 @@ export function ShowcaseModal({ items, activeIndex, onClose, onSelectIndex }) {
                   id="showcase-modal-title"
                   className="mt-1 font-display text-2xl font-bold tracking-tight text-fg"
                 >
-                  {item.title}
+                  {itemTitle}
                 </h2>
               </div>
 
@@ -82,7 +88,7 @@ export function ShowcaseModal({ items, activeIndex, onClose, onSelectIndex }) {
                 ref={closeButtonRef}
                 type="button"
                 onClick={onClose}
-                aria-label="Close reel preview"
+                aria-label={pick('Tutup pratinjau reel', 'Close reel preview')}
                 className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-surface-elevated text-fg transition-colors hover:bg-bg active:scale-95"
               >
                 <svg
@@ -99,10 +105,10 @@ export function ShowcaseModal({ items, activeIndex, onClose, onSelectIndex }) {
             </div>
 
             <p className="mt-2 text-xs font-medium text-fg-muted">
-              {item.category}
+              {itemCategory}
             </p>
             <p className="mt-4 text-sm leading-relaxed text-fg-muted">
-              {item.description}
+              {itemDescription}
             </p>
           </div>
 
@@ -113,14 +119,14 @@ export function ShowcaseModal({ items, activeIndex, onClose, onSelectIndex }) {
                 onClick={handlePrev}
                 className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface-elevated px-4 text-sm font-medium text-fg transition-colors hover:bg-bg active:scale-95"
               >
-                Previous
+                {pick('Sebelumnya', 'Previous')}
               </button>
               <button
                 type="button"
                 onClick={handleNext}
                 className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface-elevated px-4 text-sm font-medium text-fg transition-colors hover:bg-bg active:scale-95"
               >
-                Next
+                {pick('Berikutnya', 'Next')}
               </button>
             </div>
 
@@ -129,7 +135,7 @@ export function ShowcaseModal({ items, activeIndex, onClose, onSelectIndex }) {
               onClick={onClose}
               className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover active:scale-95"
             >
-              Done
+              {pick('Selesai', 'Done')}
             </button>
           </div>
         </div>

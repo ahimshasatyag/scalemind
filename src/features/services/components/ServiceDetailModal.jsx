@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
+import { useLanguage } from '@/i18n';
 import { ServiceIcon } from './ServiceIcon';
 
 export function ServiceDetailModal({ items, activeIndex, onClose, onSelectIndex }) {
+  const { pick, localize } = useLanguage();
   const closeBtnRef = useRef(null);
   const service = activeIndex !== null ? items[activeIndex] : null;
 
@@ -52,7 +54,7 @@ export function ServiceDetailModal({ items, activeIndex, onClose, onSelectIndex 
                 id="service-modal-title"
                 className="mt-0.5 font-display text-2xl font-extrabold tracking-tight text-fg"
               >
-                {service.title}
+                {localize(service.title)}
               </h3>
             </div>
           </div>
@@ -61,7 +63,7 @@ export function ServiceDetailModal({ items, activeIndex, onClose, onSelectIndex 
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            aria-label="Tutup rincian layanan"
+            aria-label={pick('Tutup rincian layanan', 'Close service details')}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border bg-bg/80 text-fg transition-colors hover:bg-surface-elevated active:scale-95"
           >
             <svg
@@ -78,24 +80,24 @@ export function ServiceDetailModal({ items, activeIndex, onClose, onSelectIndex 
         </div>
 
         <p className="mt-5 text-sm leading-relaxed text-fg-muted sm:text-base">
-          {service.description}
+          {localize(service.description)}
         </p>
 
         <div className="mt-6 rounded-2xl border border-border bg-bg/75 p-5">
           <p className="text-xs font-semibold tracking-wide text-accent-text uppercase">
-            Cakupan Pekerjaan
+            {pick('Cakupan Pekerjaan', 'Scope of Work')}
           </p>
           <ul className="mt-3 space-y-2.5">
-            {service.deliverables.map((point) => (
+            {service.deliverables.map((point, idx) => (
               <li
-                key={point}
+                key={idx}
                 className="flex items-start gap-2.5 text-sm leading-relaxed text-fg"
               >
                 <span
                   aria-hidden="true"
                   className="mt-2 inline-block size-1.5 shrink-0 rounded-full bg-accent"
                 />
-                <span>{point}</span>
+                <span>{localize(point)}</span>
               </li>
             ))}
           </ul>
@@ -110,14 +112,14 @@ export function ServiceDetailModal({ items, activeIndex, onClose, onSelectIndex 
               }
               className="inline-flex min-h-11 items-center rounded-xl border border-border bg-bg/80 px-4 text-xs font-semibold text-fg transition-colors hover:bg-surface-elevated active:scale-95"
             >
-              Sebelumnya
+              {pick('Sebelumnya', 'Previous')}
             </button>
             <button
               type="button"
               onClick={() => onSelectIndex((activeIndex + 1) % items.length)}
               className="inline-flex min-h-11 items-center rounded-xl border border-border bg-bg/80 px-4 text-xs font-semibold text-fg transition-colors hover:bg-surface-elevated active:scale-95"
             >
-              Berikutnya
+              {pick('Berikutnya', 'Next')}
             </button>
           </div>
 
@@ -126,7 +128,7 @@ export function ServiceDetailModal({ items, activeIndex, onClose, onSelectIndex 
             onClick={onClose}
             className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-hover active:scale-95"
           >
-            Selesai
+            {pick('Selesai', 'Done')}
           </button>
         </div>
       </div>

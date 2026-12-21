@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '@/i18n';
 
 export function PricingInquiryModal({ plan, mode, onClose }) {
+  const { pick, localize } = useLanguage();
   const closeBtnRef = useRef(null);
   const [copied, setCopied] = useState(false);
 
@@ -21,12 +23,20 @@ export function PricingInquiryModal({ plan, mode, onClose }) {
 
   if (!plan) return null;
 
+  const planName = localize(plan.name);
+  const planDescription = localize(plan.description);
+  const modeLabel = localize(mode.label);
+  const modeUnit = localize(mode.unit);
+
   const displayPrice =
     mode.id === 'retainer'
       ? plan.retainerPrice ?? plan.retainerPlaceholder
       : plan.projectPrice ?? plan.projectPlaceholder;
 
-  const summaryText = `Halo ScaleMind, saya tertarik dengan paket ${plan.name} (${mode.label}: ${displayPrice} ${mode.unit}).`;
+  const summaryText = pick(
+    `Halo ScaleMind, saya tertarik dengan paket ${planName} (${modeLabel}: ${displayPrice} ${modeUnit}).`,
+    `Hello ScaleMind, I am interested in the ${planName} plan (${modeLabel}: ${displayPrice} ${modeUnit}).`
+  );
 
   const handleCopySummary = async () => {
     try {
@@ -52,13 +62,13 @@ export function PricingInquiryModal({ plan, mode, onClose }) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold tracking-[0.14em] text-accent-text uppercase">
-              Ringkasan Paket · {mode.label}
+              {pick('Ringkasan Paket', 'Plan Summary')} · {modeLabel}
             </p>
             <h3
               id="pricing-modal-title"
               className="mt-1 font-display text-2xl font-extrabold tracking-tight text-fg"
             >
-              {plan.name}
+              {planName}
             </h3>
           </div>
 
@@ -66,7 +76,7 @@ export function PricingInquiryModal({ plan, mode, onClose }) {
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            aria-label="Tutup ringkasan paket"
+            aria-label={pick('Tutup ringkasan paket', 'Close plan summary')}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border bg-bg text-fg transition-colors hover:bg-surface active:scale-95"
           >
             <svg
@@ -83,23 +93,23 @@ export function PricingInquiryModal({ plan, mode, onClose }) {
         </div>
 
         <p className="mt-3 text-sm leading-relaxed text-fg-muted">
-          {plan.description}
+          {planDescription}
         </p>
 
         <div className="mt-5 rounded-2xl border border-border bg-bg/80 p-4">
           <p className="text-xs font-medium text-fg-muted">
-            Estimasi ({mode.label})
+            {pick('Estimasi', 'Estimate')} ({modeLabel})
           </p>
           <p className="mt-1 font-display text-2xl font-extrabold text-fg">
             {displayPrice}{' '}
-            <span className="text-sm font-medium text-fg-muted">{mode.unit}</span>
+            <span className="text-sm font-medium text-fg-muted">{modeUnit}</span>
           </p>
         </div>
 
         <ul className="mt-5 space-y-2">
-          {[...plan.highlights, ...plan.included].map((item) => (
+          {[...plan.highlights, ...plan.included].map((item, idx) => (
             <li
-              key={item}
+              key={idx}
               className="flex items-start gap-2.5 text-sm text-fg-muted"
             >
               <svg
@@ -113,7 +123,7 @@ export function PricingInquiryModal({ plan, mode, onClose }) {
                 <circle cx="9" cy="9" r="7" />
                 <path d="M6.2 9.2l1.8 1.8 3.8-4" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <span>{item}</span>
+              <span>{localize(item)}</span>
             </li>
           ))}
         </ul>
@@ -124,7 +134,9 @@ export function PricingInquiryModal({ plan, mode, onClose }) {
             onClick={handleCopySummary}
             className="inline-flex min-h-11 items-center rounded-xl border border-border bg-bg px-4 text-xs font-semibold text-fg transition-colors hover:bg-surface active:scale-95"
           >
-            {copied ? 'Ringkasan Disalin' : 'Salin Ringkasan Paket'}
+            {copied
+              ? pick('Ringkasan Disalin', 'Summary Copied')
+              : pick('Salin Ringkasan Paket', 'Copy Plan Summary')}
           </button>
 
           <button
@@ -132,7 +144,7 @@ export function PricingInquiryModal({ plan, mode, onClose }) {
             onClick={onClose}
             className="inline-flex min-h-11 items-center rounded-full bg-accent px-6 text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-hover active:scale-95"
           >
-            Tutup
+            {pick('Tutup', 'Close')}
           </button>
         </div>
       </div>

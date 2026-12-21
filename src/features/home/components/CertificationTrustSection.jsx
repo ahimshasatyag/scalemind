@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLanguage } from '@/i18n';
 import { DEFAULT_CERTIFICATION_SLOTS } from '../data/certificationSlots';
 
 function easeOutCubic(t) {
@@ -15,9 +16,10 @@ export function CertificationTrustSection({
   children,
   certificates,
   status = 'ready',
-  errorMessage = 'Could not load certification container.',
+  errorMessage,
   onRetry,
 }) {
+  const { pick, localize } = useLanguage();
   const sectionRef = useRef(null);
   const glowRef = useRef(null);
   const headingRef = useRef(null);
@@ -179,40 +181,42 @@ export function CertificationTrustSection({
       />
 
       {/* Main uncovered content area with responsive top clearance below fixed Navbar */}
-      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-32 pb-8 sm:px-8 sm:pt-36 sm:pb-10 lg:pt-40">
-        <div className="mx-auto max-w-2xl text-center">
+      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-28 pb-6 sm:px-8 sm:pt-32 sm:pb-8 lg:pt-32">
+        <div className="mx-auto max-w-4xl text-center">
           {/* Masked scroll-reveal heading */}
           <div className="overflow-hidden pb-1">
             <h2
               ref={headingRef}
               id="certification-trust-heading"
-              className="font-display text-4xl font-extrabold leading-[1.04] tracking-[-0.04em] text-fg will-change-transform sm:text-5xl lg:text-6xl"
+              className="font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.04em] text-fg will-change-transform sm:text-5xl lg:text-[3.35rem]"
             >
-              Verified to Trust
+              {pick('Terverifikasi & Tepercaya', 'Verified to Trust')}
             </h2>
           </div>
 
           <p
             ref={subtitleRef}
-            className="mt-3 text-pretty text-sm leading-relaxed text-fg-muted will-change-transform sm:text-base"
+            className="mx-auto mt-3 max-w-2xl text-pretty text-sm leading-relaxed text-fg-muted will-change-transform sm:text-base"
           >
-            Dedicated certification container to present official credentials and
-            verified service proof directly to clients.
+            {pick(
+              'Container sertifikasi khusus untuk menampilkan kredensial resmi dan bukti layanan terverifikasi langsung kepada klien.',
+              'Dedicated certification container to present official credentials and verified service proof directly to clients.'
+            )}
           </p>
         </div>
 
         {/* Certification proof container */}
         <div
           ref={containerRef}
-          aria-label="Certification proof container"
+          aria-label={pick('Container bukti sertifikasi', 'Certification proof container')}
           className="liquid-glass mt-6 rounded-3xl border p-4 will-change-transform sm:mt-7 sm:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5">
             <span className="text-xs font-semibold tracking-wide text-fg">
-              Certification Proof Container
+              {pick('Container Bukti Sertifikasi', 'Certification Proof Container')}
             </span>
             <span className="text-xs font-medium text-fg-muted">
-              [Placeholder Container]
+              {pick('[Container Placeholder]', '[Placeholder Container]')}
             </span>
           </div>
 
@@ -222,7 +226,9 @@ export function CertificationTrustSection({
               aria-live="polite"
               className="mt-5 grid gap-4 md:grid-cols-12"
             >
-              <span className="sr-only">Loading certification container...</span>
+              <span className="sr-only">
+                {pick('Memuat container sertifikasi...', 'Loading certification container...')}
+              </span>
               <div className="aspect-[16/10] animate-pulse rounded-2xl border border-border bg-surface-elevated md:col-span-7" />
               <div className="grid gap-4 md:col-span-5">
                 <div className="aspect-[16/8] animate-pulse rounded-2xl border border-border bg-surface-elevated" />
@@ -231,9 +237,18 @@ export function CertificationTrustSection({
             </div>
           ) : status === 'error' ? (
             <div className="mt-5 rounded-2xl border border-border bg-surface-elevated p-8 text-center">
-              <p className="text-sm font-semibold text-fg">{errorMessage}</p>
+              <p className="text-sm font-semibold text-fg">
+                {errorMessage ??
+                  pick(
+                    'Gagal memuat container sertifikasi.',
+                    'Could not load certification container.'
+                  )}
+              </p>
               <p className="mt-1 text-xs text-fg-muted">
-                Verify your certification source and try again.
+                {pick(
+                  'Periksa sumber sertifikasi Anda lalu coba lagi.',
+                  'Verify your certification source and try again.'
+                )}
               </p>
               {onRetry ? (
                 <button
@@ -241,7 +256,7 @@ export function CertificationTrustSection({
                   onClick={onRetry}
                   className="mt-4 inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
                 >
-                  Retry Container
+                  {pick('Muat Ulang Container', 'Retry Container')}
                 </button>
               ) : null}
             </div>
@@ -250,11 +265,16 @@ export function CertificationTrustSection({
           ) : slots.length === 0 ? (
             <div className="mt-5 rounded-2xl border border-dashed border-border bg-bg/60 p-8 text-center">
               <p className="text-sm font-semibold text-fg">
-                No certification items placed in this container yet.
+                {pick(
+                  'Belum ada item sertifikasi di container ini.',
+                  'No certification items placed in this container yet.'
+                )}
               </p>
               <p className="mt-1 text-xs text-fg-muted">
-                Pass children or certification entries into CertificationTrustSection
-                when ready.
+                {pick(
+                  'Masukkan children atau entri sertifikasi ke CertificationTrustSection saat siap.',
+                  'Pass children or certification entries into CertificationTrustSection when ready.'
+                )}
               </p>
             </div>
           ) : (
@@ -267,8 +287,8 @@ export function CertificationTrustSection({
                   }}
                   className={`liquid-glass flex flex-col justify-between rounded-2xl border border-dashed p-4 will-change-transform sm:p-5 ${
                     slot.featured
-                      ? 'min-h-[144px] sm:min-h-[156px] md:col-span-7 md:row-span-2'
-                      : 'min-h-[76px] sm:min-h-[82px] md:col-span-5'
+                      ? 'min-h-[132px] sm:min-h-[144px] md:col-span-7 md:row-span-2'
+                      : 'min-h-[70px] sm:min-h-[76px] md:col-span-5'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -282,10 +302,10 @@ export function CertificationTrustSection({
 
                   <div className="mt-4">
                     <h3 className="font-display text-base font-bold text-fg">
-                      {slot.label}
+                      {localize(slot.label)}
                     </h3>
                     <p className="mt-1 text-xs leading-relaxed text-fg-muted">
-                      {slot.hint}
+                      {localize(slot.hint)}
                     </p>
                   </div>
                 </div>
@@ -327,7 +347,7 @@ export function CertificationTrustSection({
       </div>
 
       {/* Bottom breathing space for watermark clearance */}
-      <div className="relative z-10 h-8 sm:h-10" />
+      <div className="relative z-10 h-6 sm:h-8" />
     </section>
   );
 }

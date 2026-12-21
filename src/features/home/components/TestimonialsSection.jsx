@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '@/i18n';
 import { TESTIMONIAL_COLUMNS } from '../data/testimonialItems';
 
 function easeInOutCubic(t) {
@@ -6,6 +7,7 @@ function easeInOutCubic(t) {
 }
 
 function TestimonialCard({ item, isDuplicate }) {
+  const { localize } = useLanguage();
   const glowRef = useRef(null);
 
   const handleMouseMove = (event) => {
@@ -33,7 +35,7 @@ function TestimonialCard({ item, isDuplicate }) {
 
       <div className="relative z-10 flex flex-col justify-between gap-6">
         <p className="text-sm leading-relaxed text-light sm:text-[15px] dark:text-primary">
-          &ldquo;{item.quote}&rdquo;
+          &ldquo;{localize(item.quote)}&rdquo;
         </p>
 
         <div className="flex items-center justify-between gap-3">
@@ -46,16 +48,16 @@ function TestimonialCard({ item, isDuplicate }) {
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-light dark:text-primary">
-                {item.author}
+                {localize(item.author)}
               </p>
               <p className="truncate text-xs text-[#A0A0AC] dark:text-[#42424A]">
-                {item.role}
+                {localize(item.role)}
               </p>
             </div>
           </div>
 
           <span className="shrink-0 rounded-md border border-light/14 bg-primary/80 px-2.5 py-1 text-[11px] font-semibold text-[#8096FF] dark:border-primary/14 dark:bg-light/80 dark:text-secondary">
-            {item.category}
+            {localize(item.category)}
           </span>
         </div>
       </div>
@@ -66,9 +68,10 @@ function TestimonialCard({ item, isDuplicate }) {
 export function TestimonialsSection({
   columns = TESTIMONIAL_COLUMNS,
   status = 'ready',
-  errorMessage = 'Gagal memuat daftar testimoni.',
+  errorMessage,
   onRetry,
 }) {
+  const { pick } = useLanguage();
   const portalRef = useRef(null);
   const invertedLayerRef = useRef(null);
   const marqueeStageRef = useRef(null);
@@ -187,14 +190,16 @@ export function TestimonialsSection({
                 id="testimonials-heading"
                 className="font-display text-4xl font-extrabold leading-[1.06] tracking-[-0.04em] sm:text-6xl lg:text-7xl"
               >
-                Kata Mereka
+                {pick('Kata Mereka', 'What Clients Say')}
                 <span className="mt-1.5 block text-fg-muted">
-                  tentang hasil kerja kami
+                  {pick('tentang hasil kerja kami', 'about our work')}
                 </span>
               </h2>
               <p className="mx-auto mt-5 max-w-xl text-pretty text-sm leading-relaxed text-fg-muted sm:text-base">
-                Arahkan kursor pada kartu untuk menyorot dan menjeda kolom. Ganti isi
-                placeholder dengan testimoni asli klien Anda di data testimoni.
+                {pick(
+                  'Arahkan kursor pada kartu untuk menyorot dan menjeda kolom. Ganti isi placeholder dengan testimoni asli klien Anda di data testimoni.',
+                  'Hover over any card to highlight and pause its column. Replace the placeholder copy with authentic client reviews in the testimonials data.'
+                )}
               </p>
             </div>
 
@@ -206,14 +211,16 @@ export function TestimonialsSection({
             >
               <div className="mx-auto max-w-4xl px-4 text-center">
                 <p className="font-display text-4xl font-extrabold leading-[1.06] tracking-[-0.04em] sm:text-6xl lg:text-7xl">
-                  Kata Mereka
+                  {pick('Kata Mereka', 'What Clients Say')}
                   <span className="mt-1.5 block opacity-70">
-                    tentang hasil kerja kami
+                    {pick('tentang hasil kerja kami', 'about our work')}
                   </span>
                 </p>
                 <p className="mx-auto mt-5 max-w-xl text-pretty text-sm leading-relaxed opacity-75 sm:text-base">
-                  Arahkan kursor pada kartu untuk menyorot dan menjeda kolom. Ganti
-                  isi placeholder dengan testimoni asli klien Anda di data testimoni.
+                  {pick(
+                    'Arahkan kursor pada kartu untuk menyorot dan menjeda kolom. Ganti isi placeholder dengan testimoni asli klien Anda di data testimoni.',
+                    'Hover over any card to highlight and pause its column. Replace the placeholder copy with authentic client reviews in the testimonials data.'
+                  )}
                 </p>
               </div>
             </div>
@@ -226,14 +233,16 @@ export function TestimonialsSection({
               id="testimonials-heading"
               className="font-display text-4xl font-extrabold leading-[1.06] tracking-[-0.04em] sm:text-5xl"
             >
-              Kata Mereka
+              {pick('Kata Mereka', 'What Clients Say')}
               <span className="mt-1 block opacity-70">
-                tentang hasil kerja kami
+                {pick('tentang hasil kerja kami', 'about our work')}
               </span>
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-pretty text-sm leading-relaxed opacity-75 sm:text-base">
-              Arahkan kursor pada kartu untuk menyorot dan menjeda kolom. Ganti isi
-              placeholder dengan testimoni asli klien Anda di data testimoni.
+              {pick(
+                'Arahkan kursor pada kartu untuk menyorot dan menjeda kolom. Ganti isi placeholder dengan testimoni asli klien Anda di data testimoni.',
+                'Hover over any card to highlight and pause its column. Replace the placeholder copy with authentic client reviews in the testimonials data.'
+              )}
             </p>
           </div>
         </div>
@@ -249,7 +258,9 @@ export function TestimonialsSection({
               aria-live="polite"
               className="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
             >
-              <span className="sr-only">Memuat testimoni...</span>
+              <span className="sr-only">
+                {pick('Memuat testimoni...', 'Loading testimonials...')}
+              </span>
               {Array.from({ length: 6 }).map((_, idx) => (
                 <div
                   key={idx}
@@ -259,9 +270,15 @@ export function TestimonialsSection({
             </div>
           ) : status === 'error' ? (
             <div className="mx-auto max-w-md rounded-3xl border border-light/14 bg-[#12121B] p-8 text-center dark:border-primary/14 dark:bg-[#EAEAEA]">
-              <p className="text-sm font-semibold">{errorMessage}</p>
+              <p className="text-sm font-semibold">
+                {errorMessage ??
+                  pick('Gagal memuat daftar testimoni.', 'Failed to load testimonials.')}
+              </p>
               <p className="mt-1 text-xs opacity-75">
-                Periksa sumber data testimoni dan coba muat ulang.
+                {pick(
+                  'Periksa sumber data testimoni dan coba muat ulang.',
+                  'Check your testimonials data source and try again.'
+                )}
               </p>
               {onRetry ? (
                 <button
@@ -269,17 +286,23 @@ export function TestimonialsSection({
                   onClick={onRetry}
                   className="mt-4 inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg hover:bg-accent-hover"
                 >
-                  Muat Ulang
+                  {pick('Muat Ulang', 'Retry')}
                 </button>
               ) : null}
             </div>
           ) : !hasItems ? (
             <div className="mx-auto max-w-md rounded-3xl border border-dashed border-light/20 bg-[#12121B] p-8 text-center dark:border-primary/20 dark:bg-[#EAEAEA]">
               <p className="text-sm font-semibold">
-                Belum ada testimoni terverifikasi yang ditambahkan.
+                {pick(
+                  'Belum ada testimoni terverifikasi yang ditambahkan.',
+                  'No verified testimonials added yet.'
+                )}
               </p>
               <p className="mt-1 text-xs opacity-75">
-                Tambahkan ulasan asli klien pada src/features/home/data/testimonialItems.js.
+                {pick(
+                  'Tambahkan ulasan asli klien pada src/features/home/data/testimonialItems.js.',
+                  'Add real client reviews in src/features/home/data/testimonialItems.js.'
+                )}
               </p>
             </div>
           ) : (

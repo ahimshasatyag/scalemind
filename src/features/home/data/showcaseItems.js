@@ -2,10 +2,12 @@ export const SHOWCASE_ITEMS = [
   {
     id: 'reel-01',
     slot: '01',
-    title: 'Cobalt Pulse Motion',
-    category: 'Brand Film [Placeholder]',
-    description:
-      'Placeholder showcase slot 01. Replace imageSrc with your project still or reel poster in src/assets/images/.',
+    title: { id: 'Cobalt Pulse Motion', en: 'Cobalt Pulse Motion' },
+    category: { id: 'Film Merek [Placeholder]', en: 'Brand Film [Placeholder]' },
+    description: {
+      id: 'Slot pratinjau 01. Ganti imageSrc dengan visual proyek atau poster reel Anda di src/assets/images/.',
+      en: 'Placeholder showcase slot 01. Replace imageSrc with your project still or reel poster in src/assets/images/.',
+    },
     artVariant: 'cobalt-orbs',
     rotationClass: '-rotate-[2.5deg] translate-y-3',
     imageSrc: null,
@@ -13,10 +15,12 @@ export const SHOWCASE_ITEMS = [
   {
     id: 'reel-02',
     slot: '02',
-    title: 'Kinetic Discount Cut',
-    category: 'Campaign Spot [Placeholder]',
-    description:
-      'Placeholder showcase slot 02. Bold typographic visual inspired by high-contrast retail campaign reels.',
+    title: { id: 'Kinetic Discount Cut', en: 'Kinetic Discount Cut' },
+    category: { id: 'Kampanye Iklan [Placeholder]', en: 'Campaign Spot [Placeholder]' },
+    description: {
+      id: 'Slot pratinjau 02. Visual tipografi tegas terinspirasi dari reel kampanye ritel berdaya tarik tinggi.',
+      en: 'Placeholder showcase slot 02. Bold typographic visual inspired by high-contrast retail campaign reels.',
+    },
     artVariant: 'percent-grid',
     rotationClass: 'rotate-[2deg] translate-y-1',
     imageSrc: null,
@@ -24,10 +28,12 @@ export const SHOWCASE_ITEMS = [
   {
     id: 'reel-03',
     slot: '03',
-    title: 'Monochrome Portrait Study',
-    category: 'Editorial Cut [Placeholder]',
-    description:
-      'Placeholder showcase slot 03. High-contrast grayscale framing tuned for dark and light canvas surfaces.',
+    title: { id: 'Monochrome Portrait Study', en: 'Monochrome Portrait Study' },
+    category: { id: 'Potongan Editorial [Placeholder]', en: 'Editorial Cut [Placeholder]' },
+    description: {
+      id: 'Slot pratinjau 03. Pembingkaian monokrom kontras tinggi yang selaras di permukaan gelap dan terang.',
+      en: 'Placeholder showcase slot 03. High-contrast grayscale framing tuned for dark and light canvas surfaces.',
+    },
     artVariant: 'monochrome-prism',
     rotationClass: '-rotate-[1.5deg] translate-y-0',
     imageSrc: null,
@@ -35,10 +41,12 @@ export const SHOWCASE_ITEMS = [
   {
     id: 'reel-04',
     slot: '04',
-    title: 'Featured Centerpiece Reel',
-    category: 'Hero Reel [Placeholder]',
-    description:
-      'Featured center card aligned behind the primary action button. Swap imageSrc to display your lead showcase visual.',
+    title: { id: 'Featured Centerpiece Reel', en: 'Featured Centerpiece Reel' },
+    category: { id: 'Reel Utama [Placeholder]', en: 'Hero Reel [Placeholder]' },
+    description: {
+      id: 'Kartu unggulan di tengah tepat di balik tombol utama. Ganti imageSrc untuk menampilkan visual unggulan Anda.',
+      en: 'Featured center card aligned behind the primary action button. Swap imageSrc to display your lead showcase visual.',
+    },
     artVariant: 'focal-bloom',
     rotationClass: 'rotate-[1deg] -translate-y-1',
     featured: true,
@@ -47,10 +55,12 @@ export const SHOWCASE_ITEMS = [
   {
     id: 'reel-05',
     slot: '05',
-    title: 'Horizon Depth Sequence',
-    category: 'Visual Story [Placeholder]',
-    description:
-      'Placeholder showcase slot 05. Layered horizon bands using the tertiary indigo and light stone tones.',
+    title: { id: 'Horizon Depth Sequence', en: 'Horizon Depth Sequence' },
+    category: { id: 'Cerita Visual [Placeholder]', en: 'Visual Story [Placeholder]' },
+    description: {
+      id: 'Slot pratinjau 05. Lapisan horizon mendalam dengan palet indigo tersier dan nuansa terang.',
+      en: 'Placeholder showcase slot 05. Layered horizon bands using the tertiary indigo and light stone tones.',
+    },
     artVariant: 'horizon-waves',
     rotationClass: '-rotate-[2deg] translate-y-1',
     imageSrc: null,
@@ -58,10 +68,12 @@ export const SHOWCASE_ITEMS = [
   {
     id: 'reel-06',
     slot: '06',
-    title: 'Signal Beam Teaser',
-    category: 'Product Launch [Placeholder]',
-    description:
-      'Placeholder showcase slot 06. Sharp diagonal vectors built from #0421CF and #100382 brand tokens.',
+    title: { id: 'Signal Beam Teaser', en: 'Signal Beam Teaser' },
+    category: { id: 'Peluncuran Produk [Placeholder]', en: 'Product Launch [Placeholder]' },
+    description: {
+      id: 'Slot pratinjau 06. Vektor diagonal tajam dibangun dari token merek #0421CF dan #100382.',
+      en: 'Placeholder showcase slot 06. Sharp diagonal vectors built from #0421CF and #100382 brand tokens.',
+    },
     artVariant: 'signal-beams',
     rotationClass: 'rotate-[2.5deg] translate-y-2',
     imageSrc: null,
@@ -69,10 +81,12 @@ export const SHOWCASE_ITEMS = [
   {
     id: 'reel-07',
     slot: '07',
-    title: 'Minimal Frame Archive',
-    category: 'Reel Archive [Placeholder]',
-    description:
-      'Placeholder showcase slot 07. High-key editorial frame balancing the right edge of the showcase deck.',
+    title: { id: 'Minimal Frame Archive', en: 'Minimal Frame Archive' },
+    category: { id: 'Arsip Reel [Placeholder]', en: 'Reel Archive [Placeholder]' },
+    description: {
+      id: 'Slot pratinjau 07. Bingkai editorial bersih yang menyeimbangkan sisi kanan dek pratinjau.',
+      en: 'Placeholder showcase slot 07. High-key editorial frame balancing the right edge of the showcase deck.',
+    },
     artVariant: 'editorial-frame',
     rotationClass: '-rotate-[1.5deg] translate-y-3',
     imageSrc: null,
