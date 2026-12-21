@@ -6,28 +6,28 @@ function easeInOutCubic(t) {
 }
 
 function TestimonialCard({ item, isDuplicate }) {
-  const [spot, setSpot] = useState({ x: 50, y: 80 });
+  const glowRef = useRef(null);
 
   const handleMouseMove = (event) => {
+    const glow = glowRef.current;
+    if (!glow) return;
     const rect = event.currentTarget.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
     const x = ((event.clientX - rect.left) / rect.width) * 100;
     const y = ((event.clientY - rect.top) / rect.height) * 100;
-    setSpot({ x, y });
+    glow.style.background = `radial-gradient(circle 220px at ${x.toFixed(1)}% ${y.toFixed(1)}%, color-mix(in srgb, var(--palette-secondary) 28%, transparent), color-mix(in srgb, var(--palette-tertiary) 18%, transparent) 48%, transparent 78%)`;
   };
 
   return (
     <article
       onMouseMove={handleMouseMove}
       tabIndex={isDuplicate ? -1 : 0}
-      className="liquid-glass-inverted group relative overflow-hidden rounded-2xl border p-6 text-left text-light transition-all duration-300 hover:border-secondary/75 focus-visible:border-secondary dark:text-primary"
+      className="liquid-glass-inverted group relative overflow-hidden rounded-2xl border p-6 text-left text-light transition-colors duration-300 hover:border-secondary/75 focus-visible:border-secondary dark:text-primary"
     >
       {/* Interactive cobalt/indigo hover glow */}
       <div
+        ref={glowRef}
         aria-hidden="true"
-        style={{
-          background: `radial-gradient(circle 220px at ${spot.x.toFixed(1)}% ${spot.y.toFixed(1)}%, color-mix(in srgb, var(--palette-secondary) 28%, transparent), color-mix(in srgb, var(--palette-tertiary) 18%, transparent) 48%, transparent 78%)`,
-        }}
         className="pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
       />
 
@@ -70,25 +70,49 @@ export function TestimonialsSection({
   onRetry,
 }) {
   const portalRef = useRef(null);
+  const invertedLayerRef = useRef(null);
+  const marqueeStageRef = useRef(null);
+  const [isMarqueeInView, setIsMarqueeInView] = useState(false);
   const [prefersReducedMotion] = useState(() => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
-  const [portalProgress, setPortalProgress] = useState(() =>
-    prefersReducedMotion ? 1 : 0
-  );
+
+  useEffect(() => {
+    const stage = marqueeStageRef.current;
+    if (!stage || typeof IntersectionObserver === 'undefined') return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsMarqueeInView(entry.isIntersecting),
+      { rootMargin: '150px 0px' }
+    );
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [status]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || prefersReducedMotion) return undefined;
 
+    const portal = portalRef.current;
+    const invertedLayer = invertedLayerRef.current;
+    if (!portal || !invertedLayer) return undefined;
+
     let rafId = 0;
     let current = 0;
     let target = 0;
+    let isNearViewport = false;
+
+    const applyClip = (progress) => {
+      const eased = easeInOutCubic(Math.min(1, progress / 0.72));
+      const insetY = (1 - eased) * 24;
+      const insetX = (1 - eased) * 10;
+      const cornerRadius = (1 - eased) * 24;
+      const rectClip = `inset(${insetY.toFixed(2)}% ${insetX.toFixed(2)}% ${insetY.toFixed(2)}% ${insetX.toFixed(2)}% round ${cornerRadius.toFixed(1)}px)`;
+      invertedLayer.style.clipPath = rectClip;
+      invertedLayer.style.webkitClipPath = rectClip;
+    };
 
     const computeTarget = () => {
-      const portal = portalRef.current;
-      if (!portal) return 0;
-
       const rect = portal.getBoundingClientRect();
       const travel = Math.max(1, portal.offsetHeight - window.innerHeight);
       const raw = -rect.top / travel;
@@ -99,44 +123,53 @@ export function TestimonialsSection({
       const diff = target - current;
       if (Math.abs(diff) < 0.0015) {
         current = target;
-        setPortalProgress(current);
+        applyClip(current);
         rafId = 0;
         return;
       }
       current += diff * 0.14;
-      setPortalProgress(current);
+      applyClip(current);
       rafId = window.requestAnimationFrame(tick);
     };
 
     const handleScroll = () => {
+      if (!isNearViewport) return;
       target = computeTarget();
-      if (!rafId) {
+      if (Math.abs(target - current) > 0.001 && !rafId) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isNearViewport = entry.isIntersecting;
+        if (isNearViewport) {
+          handleScroll();
+        } else if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: '250px 0px' }
+    );
+    observer.observe(portal);
+
     target = computeTarget();
     current = target;
-    setPortalProgress(current);
+    applyClip(current);
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      observer.disconnect();
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
   }, [prefersReducedMotion]);
 
   const hasItems = columns.some((col) => col.items && col.items.length > 0);
-
-  // Expanding rectangular inversion portal (starts wide enough to frame the full heading with side padding)
-  const eased = easeInOutCubic(Math.min(1, portalProgress / 0.72));
-  const insetY = (1 - eased) * 24;
-  const insetX = (1 - eased) * 10;
-  const cornerRadius = (1 - eased) * 24;
-  const rectClip = `inset(${insetY.toFixed(2)}% ${insetX.toFixed(2)}% ${insetY.toFixed(2)}% ${insetX.toFixed(2)}% round ${cornerRadius.toFixed(1)}px)`;
 
   return (
     <section
@@ -167,11 +200,8 @@ export function TestimonialsSection({
 
             {/* Expanding rectangular inverted layer */}
             <div
+              ref={invertedLayerRef}
               aria-hidden="true"
-              style={{
-                clipPath: rectClip,
-                WebkitClipPath: rectClip,
-              }}
               className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-primary text-light will-change-[clip-path] dark:bg-light dark:text-primary"
             >
               <div className="mx-auto max-w-4xl px-4 text-center">
@@ -254,7 +284,10 @@ export function TestimonialsSection({
             </div>
           ) : (
             /* 3-column alternating vertical marquee stage with top/bottom soft fades matching inverted canvas */
-            <div className="relative h-[540px] overflow-hidden sm:h-[600px]">
+            <div
+              ref={marqueeStageRef}
+              className="relative h-[540px] overflow-hidden sm:h-[600px]"
+            >
               {/* Top fade mask blending seamlessly into inverted canvas */}
               <div
                 aria-hidden="true"
@@ -283,6 +316,7 @@ export function TestimonialsSection({
                     >
                       <div
                         className={trackClass}
+                        data-paused={!isMarqueeInView ? 'true' : 'false'}
                         style={{ '--marquee-duration': column.duration }}
                       >
                         {[0, 1].map((copyIndex) => (

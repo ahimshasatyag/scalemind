@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { DEFAULT_CERTIFICATION_SLOTS } from '../data/certificationSlots';
 
 function easeOutCubic(t) {
@@ -19,10 +19,14 @@ export function CertificationTrustSection({
   onRetry,
 }) {
   const sectionRef = useRef(null);
-  const [revealProgress, setRevealProgress] = useState(() => {
-    if (typeof window === 'undefined') return 1;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0;
-  });
+  const glowRef = useRef(null);
+  const headingRef = useRef(null);
+  const subtitleRef = useRef(null);
+  const containerRef = useRef(null);
+  const watermarkRef = useRef(null);
+  const slotRefs = useRef([]);
+
+  const slots = certificates ?? DEFAULT_CERTIFICATION_SLOTS;
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -30,11 +34,62 @@ export function CertificationTrustSection({
     const prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
-    if (prefersReducedMotion) return undefined;
+
+    const applyProgress = (progress) => {
+      const glowStage = stageProgress(progress, 0.05, 0.85);
+      const watermarkStage = stageProgress(progress, 0.04, 0.65);
+      const headingStage = stageProgress(progress, 0.2, 0.72);
+      const subtitleStage = stageProgress(progress, 0.3, 0.82);
+      const containerStage = stageProgress(progress, 0.38, 0.92);
+
+      if (glowRef.current) {
+        glowRef.current.style.opacity = String(glowStage);
+        glowRef.current.style.transform = `scale(${(0.84 + glowStage * 0.16).toFixed(4)})`;
+      }
+      if (headingRef.current) {
+        headingRef.current.style.transform = `translate3d(0, ${((1 - headingStage) * 105).toFixed(1)}%, 0)`;
+        headingRef.current.style.opacity = String(headingStage);
+      }
+      if (subtitleRef.current) {
+        subtitleRef.current.style.transform = `translate3d(0, ${((1 - subtitleStage) * 24).toFixed(1)}px, 0)`;
+        subtitleRef.current.style.opacity = String(subtitleStage);
+      }
+      if (containerRef.current) {
+        containerRef.current.style.transform = `translate3d(0, ${((1 - containerStage) * 38).toFixed(1)}px, 0) scale(${(0.95 + containerStage * 0.05).toFixed(4)})`;
+        containerRef.current.style.opacity = String(containerStage);
+      }
+      if (watermarkRef.current) {
+        watermarkRef.current.style.transform = `translate3d(0, ${((1 - watermarkStage) * 34).toFixed(1)}%, 0)`;
+        watermarkRef.current.style.opacity = String(watermarkStage);
+      }
+
+      const nodes = slotRefs.current;
+      for (let index = 0; index < nodes.length; index += 1) {
+        const node = nodes[index];
+        if (!node) continue;
+        const slotStage = stageProgress(
+          progress,
+          0.44 + index * 0.08,
+          Math.min(1, 0.9 + index * 0.05)
+        );
+        node.style.transform = `translate3d(0, ${((1 - slotStage) * 24).toFixed(1)}px, 0)`;
+        node.style.opacity = String(slotStage);
+      }
+    };
+
+    if (prefersReducedMotion) {
+      applyProgress(1);
+      return undefined;
+    }
+
+    const section = sectionRef.current;
+    const observeTarget = section?.parentElement ?? section;
+    if (!observeTarget) return undefined;
 
     let rafId = 0;
     let current = 0;
     let target = 0;
+    let isNearViewport = true;
 
     const computeTarget = () => {
       const el = sectionRef.current;
@@ -63,72 +118,74 @@ export function CertificationTrustSection({
       const diff = target - current;
       if (Math.abs(diff) < 0.002) {
         current = target;
-        setRevealProgress(current);
+        applyProgress(current);
         rafId = 0;
         return;
       }
       current += diff * 0.16;
-      setRevealProgress(current);
+      applyProgress(current);
       rafId = window.requestAnimationFrame(tick);
     };
 
     const handleScroll = () => {
+      if (!isNearViewport) return;
       target = computeTarget();
-      if (!rafId) {
+      if (Math.abs(target - current) > 0.001 && !rafId) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isNearViewport = entry.isIntersecting;
+        if (isNearViewport) {
+          handleScroll();
+        } else if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: '200px 0px' }
+    );
+    observer.observe(observeTarget);
+
     target = computeTarget();
     current = target;
-    setRevealProgress(current);
+    applyProgress(current);
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      observer.disconnect();
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, []);
-
-  const slots = certificates ?? DEFAULT_CERTIFICATION_SLOTS;
-
-  const glowStage = stageProgress(revealProgress, 0.05, 0.85);
-  const watermarkStage = stageProgress(revealProgress, 0.04, 0.65);
-  const headingStage = stageProgress(revealProgress, 0.2, 0.72);
-  const subtitleStage = stageProgress(revealProgress, 0.3, 0.82);
-  const containerStage = stageProgress(revealProgress, 0.38, 0.92);
+  }, [slots.length, status]);
 
   return (
     <section
       ref={sectionRef}
       id="certification-trust"
       aria-labelledby="certification-trust-heading"
-      className="relative z-10 overflow-x-clip bg-bg text-fg md:sticky md:bottom-0"
+      className="relative z-10 flex scroll-mt-24 flex-col justify-between overflow-x-clip bg-bg text-fg md:sticky md:bottom-0 md:min-h-svh"
     >
       {/* Centered theme blue radial gradient blooming in on scroll reveal */}
       <div
+        ref={glowRef}
         aria-hidden="true"
-        style={{
-          opacity: glowStage,
-          transform: `scale(${(0.84 + glowStage * 0.16).toFixed(4)})`,
-        }}
         className="trust-center-gradient pointer-events-none absolute inset-0 z-0 will-change-transform"
       />
 
-      {/* Main uncovered content area with top clearance below fixed Navbar */}
-      <div className="relative z-10 mx-auto max-w-5xl px-4 pt-28 pb-12 sm:px-8 sm:pt-32 sm:pb-16">
+      {/* Main uncovered content area with responsive top clearance below fixed Navbar */}
+      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-32 pb-8 sm:px-8 sm:pt-36 sm:pb-10 lg:pt-40">
         <div className="mx-auto max-w-2xl text-center">
           {/* Masked scroll-reveal heading */}
           <div className="overflow-hidden pb-1">
             <h2
+              ref={headingRef}
               id="certification-trust-heading"
-              style={{
-                transform: `translate3d(0, ${((1 - headingStage) * 105).toFixed(1)}%, 0)`,
-                opacity: headingStage,
-              }}
               className="font-display text-4xl font-extrabold leading-[1.04] tracking-[-0.04em] text-fg will-change-transform sm:text-5xl lg:text-6xl"
             >
               Verified to Trust
@@ -136,10 +193,7 @@ export function CertificationTrustSection({
           </div>
 
           <p
-            style={{
-              transform: `translate3d(0, ${((1 - subtitleStage) * 24).toFixed(1)}px, 0)`,
-              opacity: subtitleStage,
-            }}
+            ref={subtitleRef}
             className="mt-3 text-pretty text-sm leading-relaxed text-fg-muted will-change-transform sm:text-base"
           >
             Dedicated certification container to present official credentials and
@@ -149,12 +203,9 @@ export function CertificationTrustSection({
 
         {/* Certification proof container */}
         <div
+          ref={containerRef}
           aria-label="Certification proof container"
-          style={{
-            transform: `translate3d(0, ${((1 - containerStage) * 38).toFixed(1)}px, 0) scale(${(0.95 + containerStage * 0.05).toFixed(4)})`,
-            opacity: containerStage,
-          }}
-          className="liquid-glass mt-7 rounded-3xl border p-5 will-change-transform sm:mt-8 sm:p-6"
+          className="liquid-glass mt-6 rounded-3xl border p-4 will-change-transform sm:mt-7 sm:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5">
             <span className="text-xs font-semibold tracking-wide text-fg">
@@ -208,46 +259,37 @@ export function CertificationTrustSection({
             </div>
           ) : (
             <div className="mt-5 grid gap-4 md:grid-cols-12">
-              {slots.map((slot, index) => {
-                const slotStage = stageProgress(
-                  revealProgress,
-                  0.44 + index * 0.08,
-                  Math.min(1, 0.9 + index * 0.05)
-                );
-
-                return (
-                  <div
-                    key={slot.id}
-                    style={{
-                      transform: `translate3d(0, ${((1 - slotStage) * 24).toFixed(1)}px, 0)`,
-                      opacity: slotStage,
-                    }}
-                    className={`liquid-glass flex flex-col justify-between rounded-2xl border border-dashed p-4 will-change-transform sm:p-5 ${
-                      slot.featured
-                        ? 'min-h-[168px] md:col-span-7 md:row-span-2'
-                        : 'min-h-[88px] md:col-span-5'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-accent-text">
-                        SLOT {slot.slot}
-                      </span>
-                      <span className="rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-fg-muted">
-                        Container
-                      </span>
-                    </div>
-
-                    <div className="mt-4">
-                      <h3 className="font-display text-base font-bold text-fg">
-                        {slot.label}
-                      </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-fg-muted">
-                        {slot.hint}
-                      </p>
-                    </div>
+              {slots.map((slot, index) => (
+                <div
+                  key={slot.id}
+                  ref={(el) => {
+                    slotRefs.current[index] = el;
+                  }}
+                  className={`liquid-glass flex flex-col justify-between rounded-2xl border border-dashed p-4 will-change-transform sm:p-5 ${
+                    slot.featured
+                      ? 'min-h-[144px] sm:min-h-[156px] md:col-span-7 md:row-span-2'
+                      : 'min-h-[76px] sm:min-h-[82px] md:col-span-5'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-accent-text">
+                      SLOT {slot.slot}
+                    </span>
+                    <span className="rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-fg-muted">
+                      Container
+                    </span>
                   </div>
-                );
-              })}
+
+                  <div className="mt-4">
+                    <h3 className="font-display text-base font-bold text-fg">
+                      {slot.label}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-fg-muted">
+                      {slot.hint}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -259,10 +301,7 @@ export function CertificationTrustSection({
         className="pointer-events-none absolute inset-x-0 bottom-0 z-0 overflow-hidden select-none"
       >
         <div
-          style={{
-            transform: `translate3d(0, ${((1 - watermarkStage) * 34).toFixed(1)}%, 0)`,
-            opacity: watermarkStage,
-          }}
+          ref={watermarkRef}
           className="w-full text-fg/[0.11] will-change-transform dark:text-light/[0.1]"
         >
           <svg
@@ -288,7 +327,7 @@ export function CertificationTrustSection({
       </div>
 
       {/* Bottom breathing space for watermark clearance */}
-      <div className="relative z-10 h-12 sm:h-16" />
+      <div className="relative z-10 h-8 sm:h-10" />
     </section>
   );
 }

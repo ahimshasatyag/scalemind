@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { GravityStarsBackground } from '@/components/animate-ui/backgrounds/gravity-stars';
 import { SHOWCASE_ITEMS } from '../data/showcaseItems';
 import { ShowcaseCardArt } from './ShowcaseCardArt';
@@ -11,7 +11,21 @@ export function HomeHero({
   onRetry,
 }) {
   const [activeIndex, setActiveIndex] = useState(null);
+  const [isMarqueeInView, setIsMarqueeInView] = useState(true);
+  const marqueeViewportRef = useRef(null);
   const lastTriggerRef = useRef(null);
+
+  useEffect(() => {
+    const viewport = marqueeViewportRef.current;
+    if (!viewport || typeof IntersectionObserver === 'undefined') return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsMarqueeInView(entry.isIntersecting),
+      { rootMargin: '120px 0px' }
+    );
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, []);
 
   const featuredIndex = useMemo(() => {
     const idx = items.findIndex((entry) => entry.featured);
@@ -139,10 +153,13 @@ export function HomeHero({
             </p>
           </div>
         ) : (
-          <div className="reel-marquee-viewport relative w-full overflow-hidden pt-8 pb-6 sm:pt-10 lg:pt-12">
+          <div
+            ref={marqueeViewportRef}
+            className="reel-marquee-viewport relative w-full overflow-hidden pt-8 pb-6 sm:pt-10 lg:pt-12"
+          >
             <div
               className="reel-marquee-track"
-              data-paused={activeIndex !== null ? 'true' : 'false'}
+              data-paused={activeIndex !== null || !isMarqueeInView ? 'true' : 'false'}
             >
               {[0, 1].map((copyIndex) => (
                 <div

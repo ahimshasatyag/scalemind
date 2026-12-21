@@ -284,13 +284,13 @@
   background-image: var(--theme-service-wash-3);
 }
 
-/* Liquid glass system (specular inner rim + translucent blur + saturation) */
+/* Liquid glass system (specular inner rim + GPU-friendly translucent blur) */
 .liquid-glass {
   background-image: var(--theme-glass-bg);
   border-color: var(--theme-glass-border);
   box-shadow: var(--theme-glass-shadow);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  backdrop-filter: blur(12px) saturate(145%);
 }
 
 .liquid-glass-accent {
@@ -299,16 +299,23 @@
   box-shadow:
     var(--theme-glass-shadow),
     0 20px 50px rgba(4, 33, 207, 0.18);
-  backdrop-filter: blur(22px) saturate(175%);
-  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(14px) saturate(155%);
+  backdrop-filter: blur(14px) saturate(155%);
 }
 
+/* Inverted cards sit on solid canvas inside moving marquees: skip costly backdrop-filter */
 .liquid-glass-inverted {
   background-image: var(--theme-glass-inverted-bg);
   border-color: var(--theme-glass-inverted-border);
   box-shadow: var(--theme-glass-inverted-shadow);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
+}
+
+/* Prevent nested multi-pass backdrop blur inside glass containers */
+.liquid-glass .liquid-glass,
+.liquid-glass .liquid-glass-accent,
+.liquid-glass-accent .liquid-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 @keyframes testimonial-marquee-up {

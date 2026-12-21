@@ -12,8 +12,11 @@ export function ServicesSection({
   errorMessage = 'Gagal memuat daftar layanan.',
   onRetry,
 }) {
+  const sectionRef = useRef(null);
   const stackRef = useRef(null);
   const cardRefs = useRef([]);
+  const articleRefs = useRef([]);
+  const parallaxRefs = useRef([]);
   const lastTriggerRef = useRef(null);
 
   const [prefersReducedMotion] = useState(() => {
@@ -21,17 +24,18 @@ export function ServicesSection({
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
   const [activeIndex, setActiveIndex] = useState(0);
-  const [cardMetrics, setCardMetrics] = useState(() =>
-    items.map(() => ({ parallaxY: 0, recede: 0 }))
-  );
   const [activeModalIndex, setActiveModalIndex] = useState(null);
 
   useEffect(() => {
     if (typeof window === 'undefined' || items.length === 0) return undefined;
-
     if (prefersReducedMotion) return undefined;
 
+    const section = sectionRef.current;
+    if (!section) return undefined;
+
     let rafId = 0;
+    let isNearViewport = false;
+    let lastActiveIdx = -1;
 
     const updateParallax = () => {
       rafId = 0;
@@ -43,15 +47,16 @@ export function ServicesSection({
 
       let currentActiveIdx = 0;
 
-      const nextMetrics = rects.map((rect, idx) => {
-        if (!rect) return { parallaxY: 0, recede: 0 };
+      for (let idx = 0; idx < rects.length; idx += 1) {
+        const rect = rects[idx];
+        const article = articleRefs.current[idx];
+        const parallax = parallaxRefs.current[idx];
+        if (!rect) continue;
 
-        // Topmost card that has entered the upper half of the viewport is the active card
         if (rect.top <= vh * 0.55) {
           currentActiveIdx = idx;
         }
 
-        // Smooth inner parallax drift (-28px -> +28px) as card travels vertically
         const cardCenter = rect.top + rect.height * 0.5;
         const progress = Math.max(
           -1,
@@ -59,7 +64,6 @@ export function ServicesSection({
         );
         const parallaxY = progress * -28;
 
-        // Desktop sticky stacking depth recede as the next card slides upward over this one
         let recede = 0;
         if (isDesktop && idx < rects.length - 1) {
           const nextRect = rects[idx + 1];
@@ -73,18 +77,45 @@ export function ServicesSection({
           }
         }
 
-        return { parallaxY, recede };
-      });
+        if (article) {
+          const scale = 1 - recede * 0.055;
+          const liftY = recede * -10;
+          const cardOpacity = 1 - recede * 0.24;
+          article.style.transform = `translate3d(0, ${liftY.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+          article.style.opacity = String(cardOpacity);
+        }
 
-      setActiveIndex(currentActiveIdx);
-      setCardMetrics(nextMetrics);
+        if (parallax) {
+          parallax.style.transform = `translate3d(0, ${parallaxY.toFixed(1)}px, 0)`;
+        }
+      }
+
+      if (currentActiveIdx !== lastActiveIdx) {
+        lastActiveIdx = currentActiveIdx;
+        setActiveIndex(currentActiveIdx);
+      }
     };
 
     const handleScroll = () => {
+      if (!isNearViewport) return;
       if (!rafId) {
         rafId = window.requestAnimationFrame(updateParallax);
       }
     };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isNearViewport = entry.isIntersecting;
+        if (isNearViewport) {
+          handleScroll();
+        } else if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: '250px 0px' }
+    );
+    observer.observe(section);
 
     updateParallax();
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -92,6 +123,7 @@ export function ServicesSection({
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      observer.disconnect();
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
@@ -138,6 +170,7 @@ export function ServicesSection({
 
   return (
     <section
+      ref={sectionRef}
       id="services"
       aria-labelledby="services-heading"
       className="relative z-30 bg-bg py-20 text-fg sm:py-28"
@@ -246,17 +279,6 @@ export function ServicesSection({
                 className="flex flex-col gap-6 sm:gap-8 lg:gap-10"
               >
                 {items.map((service, index) => {
-                  const metric = cardMetrics[index] ?? {
-                    parallaxY: 0,
-                    recede: 0,
-                  };
-                  const scale = prefersReducedMotion
-                    ? 1
-                    : 1 - metric.recede * 0.055;
-                  const liftY = prefersReducedMotion ? 0 : metric.recede * -10;
-                  const cardOpacity = prefersReducedMotion
-                    ? 1
-                    : 1 - metric.recede * 0.24;
                   const stickyOffset =
                     STICKY_TOP_OFFSETS[index] ?? 'lg:top-40';
 
@@ -273,9 +295,8 @@ export function ServicesSection({
                       }
                     >
                       <article
-                        style={{
-                          transform: `translate3d(0, ${liftY.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`,
-                          opacity: cardOpacity,
+                        ref={(el) => {
+                          articleRefs.current[index] = el;
                         }}
                         className={`liquid-glass relative overflow-hidden rounded-[28px] border p-7 will-change-transform sm:p-9 ${
                           index === activeIndex ? 'liquid-glass-accent' : ''
@@ -283,10 +304,10 @@ export function ServicesSection({
                       >
                         {/* Background parallax layer: oversized index & soft geometric arc */}
                         <div
-                          aria-hidden="true"
-                          style={{
-                            transform: `translate3d(0, ${metric.parallaxY.toFixed(1)}px, 0)`,
+                          ref={(el) => {
+                            parallaxRefs.current[index] = el;
                           }}
+                          aria-hidden="true"
                           className="pointer-events-none absolute right-6 bottom-2 z-0 select-none will-change-transform sm:right-8 sm:bottom-4"
                         >
                           <span className="font-display text-[7rem] font-extrabold leading-none tracking-[-0.06em] text-fg/[0.05] sm:text-[9.5rem]">

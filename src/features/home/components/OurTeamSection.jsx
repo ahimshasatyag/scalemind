@@ -14,24 +14,35 @@ export function OurTeamSection({
   onRetry,
 }) {
   const coverSheetRef = useRef(null);
+  const tiltedSheetRef = useRef(null);
   const [prefersReducedMotion] = useState(() => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
-  const [overlapProgress, setOverlapProgress] = useState(() =>
-    prefersReducedMotion ? 1 : 0
-  );
 
   useEffect(() => {
     if (typeof window === 'undefined' || prefersReducedMotion) return undefined;
 
+    const sheet = coverSheetRef.current;
+    const tilted = tiltedSheetRef.current;
+    if (!sheet || !tilted) return undefined;
+
     let rafId = 0;
     let current = 0;
     let target = 0;
+    let isNearViewport = false;
+
+    const applyProgress = (progress) => {
+      const rawStraighten = Math.max(0, Math.min(1, (progress - 0.18) / 0.56));
+      const straighten = easeInOutQuad(rawStraighten);
+      const sheetRotateDeg = (1 - straighten) * 18;
+      const sheetTranslateX = (1 - straighten) * 26;
+      const sheetScale = 0.94 + straighten * 0.06;
+
+      tilted.style.transform = `translate3d(${sheetTranslateX.toFixed(2)}%, 0, 0) rotate(${sheetRotateDeg.toFixed(2)}deg) scale(${sheetScale.toFixed(4)})`;
+    };
 
     const computeTarget = () => {
-      const sheet = coverSheetRef.current;
-      if (!sheet) return 0;
       const vh = Math.max(1, window.innerHeight);
       const rect = sheet.getBoundingClientRect();
       const raw = (vh - rect.top) / vh;
@@ -42,45 +53,51 @@ export function OurTeamSection({
       const diff = target - current;
       if (Math.abs(diff) < 0.0015) {
         current = target;
-        setOverlapProgress(current);
+        applyProgress(current);
         rafId = 0;
         return;
       }
       current += diff * 0.16;
-      setOverlapProgress(current);
+      applyProgress(current);
       rafId = window.requestAnimationFrame(tick);
     };
 
     const handleScroll = () => {
+      if (!isNearViewport) return;
       target = computeTarget();
-      if (!rafId) {
+      if (Math.abs(target - current) > 0.001 && !rafId) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isNearViewport = entry.isIntersecting;
+        if (isNearViewport) {
+          handleScroll();
+        } else if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: '250px 0px' }
+    );
+    observer.observe(sheet);
+
     target = computeTarget();
     current = target;
-    setOverlapProgress(current);
+    applyProgress(current);
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      observer.disconnect();
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
   }, [prefersReducedMotion]);
-
-  const rawStraighten = Math.max(
-    0,
-    Math.min(1, (overlapProgress - 0.18) / 0.56)
-  );
-  const straighten = prefersReducedMotion ? 1 : easeInOutQuad(rawStraighten);
-
-  const sheetRotateDeg = (1 - straighten) * 18;
-  const sheetTranslateX = (1 - straighten) * 26;
-  const sheetScale = 0.94 + straighten * 0.06;
 
   return (
     <section
@@ -90,11 +107,11 @@ export function OurTeamSection({
     >
       <div ref={coverSheetRef} className="relative z-20">
         <div
+          ref={tiltedSheetRef}
           style={
             prefersReducedMotion
               ? undefined
               : {
-                  transform: `translate3d(${sheetTranslateX.toFixed(2)}%, 0, 0) rotate(${sheetRotateDeg.toFixed(2)}deg) scale(${sheetScale.toFixed(4)})`,
                   transformOrigin: '0% 0%',
                 }
           }

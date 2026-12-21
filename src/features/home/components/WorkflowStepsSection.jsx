@@ -17,17 +17,17 @@ function stageProgress(progress, start, end) {
   return easeOutCubic(clamped);
 }
 
-function SnakeConnector({ direction = 'left-to-right', progress = 1 }) {
+function SnakeConnector({ direction = 'left-to-right', connectorRef }) {
   const isLeftToRight = direction === 'left-to-right';
   const d = isLeftToRight
     ? 'M 250,0 C 250,68 750,52 750,120'
     : 'M 750,0 C 750,68 250,52 250,120';
   const startX = isLeftToRight ? 250 : 750;
   const endX = isLeftToRight ? 750 : 250;
-  const clamped = Math.max(0, Math.min(1, progress));
 
   return (
     <div
+      ref={connectorRef}
       aria-hidden="true"
       className="pointer-events-none relative hidden h-24 w-full lg:block"
     >
@@ -48,6 +48,7 @@ function SnakeConnector({ direction = 'left-to-right', progress = 1 }) {
         />
         {/* Active scroll-drawn cobalt snake spine */}
         <path
+          data-role="snake-spine"
           d={d}
           fill="none"
           stroke="#0421CF"
@@ -55,11 +56,12 @@ function SnakeConnector({ direction = 'left-to-right', progress = 1 }) {
           strokeLinecap="round"
           pathLength="1"
           strokeDasharray="1"
-          strokeDashoffset={(1 - clamped).toFixed(4)}
+          strokeDashoffset="0"
           vectorEffect="non-scaling-stroke"
         />
         {/* Soft indigo outer trail */}
         <path
+          data-role="snake-trail"
           d={d}
           fill="none"
           stroke="#100382"
@@ -68,24 +70,26 @@ function SnakeConnector({ direction = 'left-to-right', progress = 1 }) {
           strokeLinecap="round"
           pathLength="1"
           strokeDasharray="1"
-          strokeDashoffset={(1 - clamped).toFixed(4)}
+          strokeDashoffset="0"
           vectorEffect="non-scaling-stroke"
         />
         {/* Start & end anchor dots */}
         <circle
+          data-role="snake-start"
           cx={startX}
           cy="2"
           r="5"
-          fill={clamped > 0.05 ? '#0421CF' : 'var(--theme-surface-elevated)'}
+          fill="#0421CF"
           stroke="var(--theme-fg)"
           strokeOpacity="0.35"
           strokeWidth="1.5"
         />
         <circle
+          data-role="snake-end"
           cx={endX}
           cy="118"
           r="5"
-          fill={clamped > 0.92 ? '#0421CF' : 'var(--theme-surface-elevated)'}
+          fill="#0421CF"
           stroke="var(--theme-fg)"
           strokeOpacity="0.35"
           strokeWidth="1.5"
@@ -101,29 +105,110 @@ export function WorkflowStepsSection({
   errorMessage = 'Gagal memuat tahapan kerja.',
   onRetry,
 }) {
+  const sectionRef = useRef(null);
   const portalRef = useRef(null);
   const snakeRef = useRef(null);
   const mobileTrackRef = useRef(null);
+  const waveClipPathRef = useRef(null);
+  const waveFillPathRef = useRef(null);
+  const waveRidgeRefs = useRef([]);
+  const stageContentRef = useRef(null);
+  const stepRowRefs = useRef([]);
+  const stepCardRefs = useRef([]);
+  const connectorRefs = useRef([]);
+
   const [mobileActiveIndex, setMobileActiveIndex] = useState(0);
   const [prefersReducedMotion] = useState(() => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
-  const [waveProgress, setWaveProgress] = useState(() =>
-    prefersReducedMotion ? 1 : 0
-  );
-  const [snakeProgress, setSnakeProgress] = useState(() =>
-    prefersReducedMotion ? 1 : 0
-  );
 
   useEffect(() => {
     if (typeof window === 'undefined' || prefersReducedMotion) return undefined;
+
+    const section = sectionRef.current;
+    if (!section) return undefined;
 
     let rafId = 0;
     let currentWave = 0;
     let targetWave = 0;
     let currentSnake = 0;
     let targetSnake = 0;
+    let isNearViewport = false;
+    const total = steps.length;
+
+    const applyWave = (progress) => {
+      const waveSweep = easeInOutSine(Math.min(1, progress / 0.78));
+      const archBoost = Math.sin(waveSweep * Math.PI);
+      const edgeY = 1090 - waveSweep * 1340;
+      const peakY = edgeY - archBoost * 680 - 110 * (1 - waveSweep);
+
+      const waveRidgePath = `M -80,${edgeY.toFixed(1)} C 230,${edgeY.toFixed(1)} 335,${peakY.toFixed(1)} 500,${peakY.toFixed(1)} C 665,${peakY.toFixed(1)} 770,${edgeY.toFixed(1)} 1080,${edgeY.toFixed(1)}`;
+      const waveFillPath = `${waveRidgePath} L 1080,1220 L -80,1220 Z`;
+      const edgeNorm = (edgeY / 1000).toFixed(4);
+      const peakNorm = (peakY / 1000).toFixed(4);
+      const waveClipPath = `M -0.08,${edgeNorm} C 0.23,${edgeNorm} 0.335,${peakNorm} 0.5,${peakNorm} C 0.665,${peakNorm} 0.77,${edgeNorm} 1.08,${edgeNorm} L 1.08,1.25 L -0.08,1.25 Z`;
+
+      waveClipPathRef.current?.setAttribute('d', waveClipPath);
+      waveFillPathRef.current?.setAttribute('d', waveFillPath);
+      for (let i = 0; i < waveRidgeRefs.current.length; i += 1) {
+        waveRidgeRefs.current[i]?.setAttribute('d', waveRidgePath);
+      }
+
+      if (stageContentRef.current) {
+        stageContentRef.current.style.opacity = String(
+          stageProgress(progress, 0.38, 0.72)
+        );
+      }
+    };
+
+    const applySnake = (progress) => {
+      for (let index = 0; index < total; index += 1) {
+        const stepStart = (index / total) * 0.72;
+        const stepEnd = Math.min(1, stepStart + 0.32);
+        const stepStage = stageProgress(progress, stepStart, stepEnd);
+
+        const rowEl = stepRowRefs.current[index];
+        if (rowEl) {
+          rowEl.style.opacity = String(0.25 + stepStage * 0.75);
+          rowEl.style.transform = `translate3d(0, ${((1 - stepStage) * 26).toFixed(1)}px, 0)`;
+        }
+
+        const cardEl = stepCardRefs.current[index];
+        if (cardEl) {
+          const isLit = stepStage > 0.35;
+          cardEl.classList.toggle('liquid-glass-accent', isLit);
+          cardEl.classList.toggle('liquid-glass', !isLit);
+        }
+
+        if (index < total - 1) {
+          const connectorEl = connectorRefs.current[index];
+          if (connectorEl) {
+            const connectorStart = ((index + 0.35) / total) * 0.85;
+            const connectorEnd = Math.min(1, connectorStart + 0.28);
+            const clamped = Math.max(
+              0,
+              Math.min(1, stageProgress(progress, connectorStart, connectorEnd))
+            );
+            const dashOffset = (1 - clamped).toFixed(4);
+            const spine = connectorEl.querySelector('[data-role="snake-spine"]');
+            const trail = connectorEl.querySelector('[data-role="snake-trail"]');
+            const startDot = connectorEl.querySelector('[data-role="snake-start"]');
+            const endDot = connectorEl.querySelector('[data-role="snake-end"]');
+            spine?.setAttribute('stroke-dashoffset', dashOffset);
+            trail?.setAttribute('stroke-dashoffset', dashOffset);
+            startDot?.setAttribute(
+              'fill',
+              clamped > 0.05 ? '#0421CF' : 'var(--theme-surface-elevated)'
+            );
+            endDot?.setAttribute(
+              'fill',
+              clamped > 0.92 ? '#0421CF' : 'var(--theme-surface-elevated)'
+            );
+          }
+        }
+      }
+    };
 
     const computeTargets = () => {
       const portal = portalRef.current;
@@ -154,41 +239,61 @@ export function WorkflowStepsSection({
       if (Math.abs(waveDiff) < 0.002 && Math.abs(snakeDiff) < 0.002) {
         currentWave = targetWave;
         currentSnake = targetSnake;
-        setWaveProgress(currentWave);
-        setSnakeProgress(currentSnake);
+        applyWave(currentWave);
+        applySnake(currentSnake);
         rafId = 0;
         return;
       }
 
       currentWave += waveDiff * 0.16;
       currentSnake += snakeDiff * 0.14;
-      setWaveProgress(currentWave);
-      setSnakeProgress(currentSnake);
+      applyWave(currentWave);
+      applySnake(currentSnake);
       rafId = window.requestAnimationFrame(tick);
     };
 
     const handleScroll = () => {
+      if (!isNearViewport) return;
       computeTargets();
-      if (!rafId) {
+      if (
+        (Math.abs(targetWave - currentWave) > 0.001 ||
+          Math.abs(targetSnake - currentSnake) > 0.001) &&
+        !rafId
+      ) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isNearViewport = entry.isIntersecting;
+        if (isNearViewport) {
+          handleScroll();
+        } else if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: '300px 0px' }
+    );
+    observer.observe(section);
+
     computeTargets();
     currentWave = targetWave;
     currentSnake = targetSnake;
-    setWaveProgress(currentWave);
-    setSnakeProgress(currentSnake);
+    applyWave(currentWave);
+    applySnake(currentSnake);
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      observer.disconnect();
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, steps.length, status]);
 
   const scrollToMobileStep = (index) => {
     const clampedIndex = Math.max(0, Math.min(steps.length - 1, index));
@@ -224,20 +329,13 @@ export function WorkflowStepsSection({
     setMobileActiveIndex(closestIndex);
   };
 
-  // Full-screen rising Gaussian glow wave (0 -> 0.78 sweeps entire 100vh like reference video)
-  const waveSweep = easeInOutSine(Math.min(1, waveProgress / 0.78));
-  const archBoost = Math.sin(waveSweep * Math.PI);
-  const edgeY = 1090 - waveSweep * 1340;
-  const peakY = edgeY - archBoost * 680 - 110 * (1 - waveSweep);
-
-  const waveRidgePath = `M -80,${edgeY.toFixed(1)} C 230,${edgeY.toFixed(1)} 335,${peakY.toFixed(1)} 500,${peakY.toFixed(1)} C 665,${peakY.toFixed(1)} 770,${edgeY.toFixed(1)} 1080,${edgeY.toFixed(1)}`;
-  const waveFillPath = `${waveRidgePath} L 1080,1220 L -80,1220 Z`;
-  const edgeNorm = (edgeY / 1000).toFixed(4);
-  const peakNorm = (peakY / 1000).toFixed(4);
-  const waveClipPath = `M -0.08,${edgeNorm} C 0.23,${edgeNorm} 0.335,${peakNorm} 0.5,${peakNorm} C 0.665,${peakNorm} 0.77,${edgeNorm} 1.08,${edgeNorm} L 1.08,1.25 L -0.08,1.25 Z`;
+  const initialRidgePath = 'M -80,1090 C 230,1090 335,980 500,980 C 665,980 770,1090 1080,1090';
+  const initialFillPath = `${initialRidgePath} L 1080,1220 L -80,1220 Z`;
+  const initialClipPath = 'M -0.08,1.09 C 0.23,1.09 0.335,0.98 0.5,0.98 C 0.665,0.98 0.77,1.09 1.08,1.09 L 1.08,1.25 L -0.08,1.25 Z';
 
   return (
     <section
+      ref={sectionRef}
       id="workflow-steps"
       aria-labelledby="workflow-steps-heading"
       className="relative z-30 bg-bg text-fg"
@@ -255,7 +353,7 @@ export function WorkflowStepsSection({
             >
               <defs>
                 <clipPath id="workflow-wave-clip" clipPathUnits="objectBoundingBox">
-                  <path d={waveClipPath} />
+                  <path ref={waveClipPathRef} d={initialClipPath} />
                 </clipPath>
                 <linearGradient id="workflow-wave-fill" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="var(--theme-wave-crown)" />
@@ -263,7 +361,7 @@ export function WorkflowStepsSection({
                   <stop offset="100%" stopColor="var(--theme-bg)" />
                 </linearGradient>
               </defs>
-              <path d={waveFillPath} fill="url(#workflow-wave-fill)" />
+              <path ref={waveFillPathRef} d={initialFillPath} fill="url(#workflow-wave-fill)" />
             </svg>
 
             {/* 2. GravityStarsBackground clipped live inside the rising wave (indigo on light, stone on dark) */}
@@ -277,7 +375,7 @@ export function WorkflowStepsSection({
             >
               <GravityStarsBackground
                 className="absolute inset-0 text-tertiary/60 dark:text-light/80"
-                starsCount={75}
+                starsCount={60}
                 starsSize={2}
                 starsOpacity={0.78}
                 glowIntensity={14}
@@ -287,68 +385,65 @@ export function WorkflowStepsSection({
               />
             </div>
 
-            {/* 3. Velvety feathered blue/indigo glow ridge with soft top edge feather */}
-            <svg
-              viewBox="0 0 1000 1000"
-              preserveAspectRatio="none"
+            {/* 3. Velvety feathered blue/indigo glow ridge using GPU-composited CSS blur */}
+            <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-20 size-full [mask-image:linear-gradient(to_bottom,transparent_0%,black_10%,black_100%)]"
+              className="pointer-events-none absolute inset-0 z-20 [mask-image:linear-gradient(to_bottom,transparent_0%,black_10%,black_100%)]"
             >
-              <defs>
-                <filter
-                  id="workflow-wave-blur-lg"
-                  x="-25%"
-                  y="-40%"
-                  width="150%"
-                  height="180%"
-                >
-                  <feGaussianBlur stdDeviation="46" />
-                </filter>
-                <filter
-                  id="workflow-wave-blur-md"
-                  x="-25%"
-                  y="-40%"
-                  width="150%"
-                  height="180%"
-                >
-                  <feGaussianBlur stdDeviation="20" />
-                </filter>
-                <filter
-                  id="workflow-wave-blur-sm"
-                  x="-25%"
-                  y="-40%"
-                  width="150%"
-                  height="180%"
-                >
-                  <feGaussianBlur stdDeviation="8" />
-                </filter>
-              </defs>
+              {/* Wide indigo ambient halo */}
+              <svg
+                viewBox="0 0 1000 1000"
+                preserveAspectRatio="none"
+                className="absolute inset-0 size-full overflow-visible blur-[32px] will-change-transform"
+              >
+                <path
+                  ref={(el) => {
+                    waveRidgeRefs.current[0] = el;
+                  }}
+                  d={initialRidgePath}
+                  fill="none"
+                  stroke="#100382"
+                  strokeWidth="126"
+                  opacity="0.62"
+                />
+              </svg>
 
-              <path
-                d={waveRidgePath}
-                fill="none"
-                stroke="#100382"
-                strokeWidth="126"
-                opacity="0.62"
-                filter="url(#workflow-wave-blur-lg)"
-              />
-              <path
-                d={waveRidgePath}
-                fill="none"
-                stroke="#0421CF"
-                strokeWidth="48"
-                opacity="0.88"
-                filter="url(#workflow-wave-blur-md)"
-              />
-              <path
-                d={waveRidgePath}
-                fill="none"
-                stroke="#5A74FF"
-                strokeWidth="12"
-                opacity="0.6"
-                filter="url(#workflow-wave-blur-sm)"
-              />
-            </svg>
+              {/* Mid cobalt feathered ridge */}
+              <svg
+                viewBox="0 0 1000 1000"
+                preserveAspectRatio="none"
+                className="absolute inset-0 size-full overflow-visible blur-[16px] will-change-transform"
+              >
+                <path
+                  ref={(el) => {
+                    waveRidgeRefs.current[1] = el;
+                  }}
+                  d={initialRidgePath}
+                  fill="none"
+                  stroke="#0421CF"
+                  strokeWidth="48"
+                  opacity="0.88"
+                />
+              </svg>
+
+              {/* Soft bright core highlight */}
+              <svg
+                viewBox="0 0 1000 1000"
+                preserveAspectRatio="none"
+                className="absolute inset-0 size-full overflow-visible blur-[6px] will-change-transform"
+              >
+                <path
+                  ref={(el) => {
+                    waveRidgeRefs.current[2] = el;
+                  }}
+                  d={initialRidgePath}
+                  fill="none"
+                  stroke="#5A74FF"
+                  strokeWidth="14"
+                  opacity="0.65"
+                />
+              </svg>
+            </div>
           </div>
         </div>
       ) : null}
@@ -367,7 +462,7 @@ export function WorkflowStepsSection({
         >
           <GravityStarsBackground
             className="absolute inset-0 text-tertiary/55 dark:text-light/75"
-            starsCount={75}
+            starsCount={60}
             starsSize={2}
             starsOpacity={0.72}
             glowIntensity={14}
@@ -378,13 +473,7 @@ export function WorkflowStepsSection({
         </div>
 
         <div
-          style={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  opacity: stageProgress(waveProgress, 0.38, 0.72),
-                }
-          }
+          ref={stageContentRef}
           className="relative z-10 mx-auto max-w-6xl will-change-[opacity]"
         >
           {/* Natural-scroll heading closely coupled directly above Step 01 */}
@@ -595,37 +684,22 @@ export function WorkflowStepsSection({
                 {steps.map((step, index) => {
                   const isEven = index % 2 === 1;
                   const total = steps.length;
-                  const stepStart = (index / total) * 0.72;
-                  const stepEnd = Math.min(1, stepStart + 0.32);
-                  const stepStage = prefersReducedMotion
-                    ? 1
-                    : stageProgress(snakeProgress, stepStart, stepEnd);
-
-                  const connectorStart = ((index + 0.35) / total) * 0.85;
-                  const connectorEnd = Math.min(1, connectorStart + 0.28);
-                  const connectorStage = prefersReducedMotion
-                    ? 1
-                    : stageProgress(snakeProgress, connectorStart, connectorEnd);
-
-                  const isLit = stepStage > 0.35;
 
                   return (
                     <li key={step.id} className="relative">
                       <div
-                        style={
-                          prefersReducedMotion
-                            ? undefined
-                            : {
-                                opacity: 0.25 + stepStage * 0.75,
-                                transform: `translate3d(0, ${((1 - stepStage) * 26).toFixed(1)}px, 0)`,
-                              }
-                        }
+                        ref={(el) => {
+                          stepRowRefs.current[index] = el;
+                        }}
                         className="grid items-center gap-10 will-change-transform lg:grid-cols-2"
                       >
                         {/* Step text container (alternates Left on 01/03, Right on 02/04) */}
                         <div
+                          ref={(el) => {
+                            stepCardRefs.current[index] = el;
+                          }}
                           className={`rounded-3xl border p-7 transition-colors duration-300 ${
-                            isLit ? 'liquid-glass-accent' : 'liquid-glass'
+                            prefersReducedMotion ? 'liquid-glass-accent' : 'liquid-glass'
                           } ${isEven ? 'lg:order-2' : 'lg:order-1'}`}
                         >
                           <div className="flex items-center justify-between gap-3">
@@ -679,7 +753,9 @@ export function WorkflowStepsSection({
                       {index < steps.length - 1 ? (
                         <SnakeConnector
                           direction={isEven ? 'right-to-left' : 'left-to-right'}
-                          progress={connectorStage}
+                          connectorRef={(el) => {
+                            connectorRefs.current[index] = el;
+                          }}
                         />
                       ) : null}
                     </li>
