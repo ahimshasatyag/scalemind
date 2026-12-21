@@ -42,13 +42,19 @@ export function Footer() {
   return (
     <footer
       aria-label={pick('Footer situs', 'Site footer')}
-      className="relative z-20 overflow-hidden bg-bg px-3 pt-4 pb-6 text-fg sm:px-6"
+      className="relative z-20 isolate overflow-hidden bg-bg px-3 pt-4 pb-6 text-fg sm:px-6"
     >
-      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[28px] border border-border bg-surface/90 px-6 pt-14 pb-8 sm:px-10 sm:pt-16 sm:pb-10 lg:px-14 dark:bg-[#0A0A0C]">
-        {/* Subtle centered top spotlight matching the reference matte-arch feel */}
+      {/* Subtle brand wash behind the glass panel so liquid-glass blur refracts cleanly */}
+      <div
+        aria-hidden="true"
+        className="trust-center-gradient pointer-events-none absolute inset-x-0 top-0 z-0 h-full opacity-70"
+      />
+
+      <div className="liquid-glass relative z-10 mx-auto max-w-7xl overflow-hidden rounded-[28px] border px-6 pt-14 pb-8 sm:px-10 sm:pt-16 sm:pb-10 lg:px-14">
+        {/* Specular top-center glass sheen */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_55%_100%_at_50%_0%,rgba(8,8,8,0.06),transparent_72%)] dark:bg-[radial-gradient(ellipse_55%_100%_at_50%_0%,rgba(255,255,255,0.08),transparent_72%)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_55%_100%_at_50%_0%,rgba(255,255,255,0.45),transparent_72%)] dark:bg-[radial-gradient(ellipse_55%_100%_at_50%_0%,rgba(255,255,255,0.12),transparent_72%)]"
         />
 
         {/* Top content grid: Brand summary + 3 navigation columns */}
