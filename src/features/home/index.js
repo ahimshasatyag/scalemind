@@ -1,0 +1,14 @@
+export { HomeHero } from './components/HomeHero';
+export { CertificationTrustSection } from './components/CertificationTrustSection';
+export { WorkflowStepsSection } from './components/WorkflowStepsSection';
+export { TestimonialsSection } from './components/TestimonialsSection';
+export { OurTeamSection } from './components/OurTeamSection';
+export { PricingSection } from './components/PricingSection';
+export { OtherProductsSection } from './components/OtherProductsSection';
+export { SHOWCASE_ITEMS } from './data/showcaseItems';
+export { DEFAULT_CERTIFICATION_SLOTS } from './data/certificationSlots';
+export { WORKFLOW_STEPS } from './data/workflowSteps';
+export { TESTIMONIAL_COLUMNS } from './data/testimonialItems';
+export { TEAM_MEMBERS } from './data/teamMembers';
+export { PRICING_MODES, PRICING_PLANS } from './data/pricingPlans';
+export { OTHER_PRODUCTS } from './data/otherProducts';
