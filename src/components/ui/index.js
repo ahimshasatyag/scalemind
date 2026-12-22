@@ -1,6 +1,7 @@
 export { Button } from './Button';
 export { LoadingProgress } from './LoadingProgress';
 export { ScaleMindLogo } from './ScaleMindLogo';
+export { Select } from './Select';
 export {
   Toaster,
   Toast,

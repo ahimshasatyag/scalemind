@@ -294,8 +294,8 @@ export function ServicesSection({
                 </p>
                 <p className="mt-1 text-xs text-fg-muted">
                   {pick(
-                    'Tambahkan data pada src/features/services/data/serviceItems.js.',
-                    'Add entries to src/features/services/data/serviceItems.js.'
+                    'Tambahkan data pada src/features/home/data/serviceItems.js.',
+                    'Add entries to src/features/home/data/serviceItems.js.'
                   )}
                 </p>
               </div>

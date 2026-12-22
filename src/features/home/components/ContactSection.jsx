@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { toast } from '@/components/ui';
+import { Select, toast } from '@/components/ui';
 import { useLanguage } from '@/i18n';
 import { submitContactInquiry } from '../api/submitInquiry';
 import { MorphSubmitButton } from './MorphSubmitButton';
@@ -292,30 +292,25 @@ export function ContactSection() {
 
                 <div>
                   <label
+                    id="contact-service-label"
                     htmlFor="contact-service"
                     className="block text-xs font-semibold text-fg"
                   >
                     {pick('Pilih Layanan', 'Select Service')}
                   </label>
-                  <select
+                  <Select
                     id="contact-service"
+                    ariaLabelledBy="contact-service-label"
                     value={form.service}
-                    onChange={(event) =>
-                      handleFieldChange('service', event.target.value)
-                    }
-                    aria-invalid={Boolean(errors.service)}
-                    className={`mt-1.5 min-h-11 w-full rounded-xl border bg-bg/70 px-3.5 text-sm text-fg ${errors.service ? 'border-danger' : 'border-border'
-                      }`}
-                  >
-                    <option value="">
-                      {pick('Pilih jenis layanan...', 'Choose a service...')}
-                    </option>
-                    {SERVICE_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {localize(option)}
-                      </option>
-                    ))}
-                  </select>
+                    invalid={Boolean(errors.service)}
+                    placeholder={pick('Pilih jenis layanan...', 'Choose a service...')}
+                    options={SERVICE_OPTIONS.map((option) => ({
+                      value: option.value,
+                      label: localize(option),
+                    }))}
+                    onChange={(nextValue) => handleFieldChange('service', nextValue)}
+                    className="mt-1.5"
+                  />
                   {errors.service ? (
                     <p className="mt-1 text-xs font-medium text-danger">
                       {errors.service}

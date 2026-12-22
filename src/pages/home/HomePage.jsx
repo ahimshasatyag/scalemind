@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Footer, Navbar } from '@/components/layout';
 import { BackToTopButton } from '@/components/shared';
-import { ContactSection } from '@/features/contact';
 import {
   CertificationTrustSection,
+  ContactSection,
   HomeHero,
   OtherProductsSection,
   OurTeamSection,
   PricingSection,
+  ServicesSection,
   TestimonialsSection,
   WorkflowStepsSection,
 } from '@/features/home';
-import { ServicesSection } from '@/features/services';
 
 export function HomePage() {
   const otherProductsPinRef = useRef(null);
