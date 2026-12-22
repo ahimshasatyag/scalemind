@@ -79,14 +79,38 @@ export function CertificationTrustSection({
       }
     };
 
-    if (prefersReducedMotion) {
-      applyProgress(1);
-      return undefined;
-    }
-
     const section = sectionRef.current;
     const observeTarget = section?.parentElement ?? section;
     if (!observeTarget) return undefined;
+
+    const syncStickyBottom = () => {
+      const el = sectionRef.current;
+      if (!el) return;
+      const bottomOffset = Math.min(
+        0,
+        Math.round(window.innerHeight - el.offsetHeight)
+      );
+      el.style.bottom = `${bottomOffset}px`;
+    };
+
+    syncStickyBottom();
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' && section
+        ? new ResizeObserver(syncStickyBottom)
+        : null;
+    if (section) {
+      resizeObserver?.observe(section);
+    }
+
+    if (prefersReducedMotion) {
+      applyProgress(1);
+      window.addEventListener('resize', syncStickyBottom, { passive: true });
+      return () => {
+        resizeObserver?.disconnect();
+        window.removeEventListener('resize', syncStickyBottom);
+      };
+    }
 
     let rafId = 0;
     let current = 0;
@@ -97,23 +121,16 @@ export function CertificationTrustSection({
       const el = sectionRef.current;
       if (!el) return 0;
 
-      const isDesktopSticky = window.innerWidth >= 768;
-      if (isDesktopSticky) {
-        const wrapper = el.parentElement;
-        const revealDistance = Math.max(
-          1,
-          Math.min(el.offsetHeight, window.innerHeight * 0.92)
-        );
-        const wrapperBottom = wrapper
-          ? wrapper.getBoundingClientRect().bottom
-          : el.getBoundingClientRect().bottom;
-        const remaining = Math.max(0, wrapperBottom - window.innerHeight);
-        return Math.max(0, Math.min(1, 1 - remaining / revealDistance));
-      }
-
-      const rect = el.getBoundingClientRect();
-      const triggerRange = Math.max(1, window.innerHeight * 0.72);
-      return Math.max(0, Math.min(1, (window.innerHeight - rect.top) / triggerRange));
+      const wrapper = el.parentElement;
+      const revealDistance = Math.max(
+        1,
+        Math.min(el.offsetHeight, window.innerHeight * 0.92)
+      );
+      const wrapperBottom = wrapper
+        ? wrapper.getBoundingClientRect().bottom
+        : el.getBoundingClientRect().bottom;
+      const remaining = Math.max(0, wrapperBottom - window.innerHeight);
+      return Math.max(0, Math.min(1, 1 - remaining / revealDistance));
     };
 
     const tick = () => {
@@ -137,6 +154,11 @@ export function CertificationTrustSection({
       }
     };
 
+    const handleResize = () => {
+      syncStickyBottom();
+      handleScroll();
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         isNearViewport = entry.isIntersecting;
@@ -156,13 +178,14 @@ export function CertificationTrustSection({
     applyProgress(current);
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
       observer.disconnect();
       window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
+      window.removeEventListener('resize', handleResize);
     };
   }, [slots.length, status]);
 
@@ -171,7 +194,7 @@ export function CertificationTrustSection({
       ref={sectionRef}
       id="certification-trust"
       aria-labelledby="certification-trust-heading"
-      className="relative z-10 flex scroll-mt-24 flex-col justify-between overflow-x-clip bg-bg text-fg md:sticky md:bottom-0 md:min-h-svh"
+      className="sticky bottom-0 z-10 flex min-h-svh scroll-mt-24 flex-col justify-between overflow-x-clip bg-bg text-fg"
     >
       {/* Centered theme blue radial gradient blooming in on scroll reveal */}
       <div

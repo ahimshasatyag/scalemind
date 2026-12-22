@@ -15,7 +15,7 @@ export function OurTeamSection({
     <section
       id="our-team"
       aria-labelledby="our-team-heading"
-      className="relative z-30 scroll-mt-24 overflow-x-clip bg-primary text-light dark:bg-light dark:text-primary"
+      className="relative z-30 -mt-px scroll-mt-24 overflow-x-clip bg-primary text-light dark:bg-light dark:text-primary"
     >
       <div className="mx-auto max-w-6xl px-6 py-20 sm:px-10 sm:py-28">
         <div className="mx-auto max-w-2xl text-center">

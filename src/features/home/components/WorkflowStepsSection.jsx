@@ -380,7 +380,7 @@ export function WorkflowStepsSection({
       {/* Full-viewport sticky wave reveal portal adapting to both Light & Dark theme */}
       {!prefersReducedMotion ? (
         <div ref={portalRef} className="relative h-[145vh] w-full">
-          <div className="sticky top-0 h-screen w-full overflow-hidden bg-bg">
+          <div className="sticky top-0 h-svh w-full overflow-hidden bg-bg">
             {/* 1. Theme-adaptive wave body + synchronized clipPath definition */}
             <svg
               viewBox="0 0 1000 1000"
@@ -547,7 +547,7 @@ export function WorkflowStepsSection({
                   className="grid gap-6 rounded-3xl border border-border bg-surface/90 p-5 lg:grid-cols-2"
                 >
                   <div className="h-44 animate-pulse rounded-2xl bg-surface-elevated" />
-                  <div className="aspect-[560/360] animate-pulse rounded-2xl bg-surface-elevated" />
+                  <div className="aspect-[16/9] animate-pulse rounded-2xl bg-surface-elevated" />
                 </div>
               ))}
             </div>
@@ -663,13 +663,14 @@ export function WorkflowStepsSection({
                             }`}
                         >
                           <div className="p-2.5 pb-0">
-                            <div className="aspect-[560/360] w-full overflow-hidden rounded-2xl bg-primary">
+                            <div className="aspect-[16/9] w-full overflow-hidden rounded-2xl bg-surface-elevated">
                               {step.imageSrc ? (
                                 <img
                                   src={step.imageSrc}
                                   alt={pick(`Ilustrasi ${stepTitle}`, `${stepTitle} illustration`)}
-                                  width={560}
+                                  width={640}
                                   height={360}
+                                  loading="lazy"
                                   className="size-full object-cover"
                                 />
                               ) : (
@@ -786,13 +787,14 @@ export function WorkflowStepsSection({
                           className={`liquid-glass overflow-hidden rounded-3xl border p-2.5 ${isEven ? 'lg:order-1' : 'lg:order-2'
                             }`}
                         >
-                          <div className="aspect-[560/360] w-full overflow-hidden rounded-2xl bg-primary">
+                          <div className="aspect-[16/9] w-full overflow-hidden rounded-2xl bg-surface-elevated">
                             {step.imageSrc ? (
                               <img
                                 src={step.imageSrc}
                                 alt={pick(`Ilustrasi ${stepTitle}`, `${stepTitle} illustration`)}
-                                width={560}
+                                width={640}
                                 height={360}
+                                loading="lazy"
                                 className="size-full object-cover"
                               />
                             ) : (

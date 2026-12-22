@@ -185,6 +185,10 @@ export function PricingSection({
     const applyProgress = (progress) => {
       const rawStraighten = Math.max(0, Math.min(1, (progress - 0.18) / 0.56));
       const straighten = easeInOutQuad(rawStraighten);
+      if (straighten >= 0.999) {
+        tilted.style.transform = 'none';
+        return;
+      }
       const sheetRotateDeg = (1 - straighten) * 18;
       const sheetTranslateX = (1 - straighten) * 26;
       const sheetScale = 0.94 + straighten * 0.06;
@@ -288,8 +292,14 @@ export function PricingSection({
     <section
       id="pricing"
       aria-labelledby="pricing-heading"
-      className="relative z-30 scroll-mt-24 overflow-clip bg-primary dark:bg-light"
+      className="relative z-30 scroll-mt-24 overflow-clip bg-bg"
     >
+      {/* Inverted backdrop kept strictly above the bottom seam so it never bleeds into Other Products */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 bottom-16 z-0 bg-primary dark:bg-light"
+      />
+
       <div ref={coverSheetRef} className="relative z-20">
         <div
           ref={tiltedSheetRef}

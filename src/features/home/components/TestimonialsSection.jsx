@@ -107,6 +107,11 @@ export function TestimonialsSection({
 
     const applyClip = (progress) => {
       const eased = easeInOutCubic(Math.min(1, progress / 0.72));
+      if (eased >= 0.999) {
+        invertedLayer.style.clipPath = 'none';
+        invertedLayer.style.webkitClipPath = 'none';
+        return;
+      }
       const insetY = (1 - eased) * 24;
       const insetX = (1 - eased) * 10;
       const cornerRadius = (1 - eased) * 24;
@@ -182,8 +187,8 @@ export function TestimonialsSection({
     >
       {/* Rectangular expanding inversion transition on "Kata Mereka / tentang hasil kerja kami" */}
       {!prefersReducedMotion ? (
-        <div ref={portalRef} className="relative h-[160vh] w-full bg-bg">
-          <div className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden bg-bg">
+        <div ref={portalRef} className="relative h-[160dvh] w-full bg-bg">
+          <div className="sticky top-0 flex h-dvh w-full items-center justify-center overflow-hidden bg-bg">
             {/* Base layer: normal theme colors */}
             <div className="relative z-10 mx-auto max-w-4xl px-4 text-center text-fg">
               <h2
@@ -249,7 +254,7 @@ export function TestimonialsSection({
       )}
 
       {/* Inverted canvas seamlessly continuing the expanded rectangle (#080808 in Light Mode, #E0E0E0 in Dark Mode) */}
-      <div className="bg-primary text-light dark:bg-light dark:text-primary">
+      <div className="relative z-10 -mt-px bg-primary text-light dark:bg-light dark:text-primary">
         <div className="mx-auto max-w-7xl px-4 pt-6 pb-20 sm:px-8 sm:pt-8 sm:pb-24">
           {/* UI States: loading, error, empty, ready */}
           {status === 'loading' ? (

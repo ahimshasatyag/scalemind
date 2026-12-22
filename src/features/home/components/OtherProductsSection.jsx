@@ -54,10 +54,9 @@ export function OtherProductsSection({
           </h2>
           <p className="mt-3 text-pretty text-sm leading-relaxed text-fg-muted sm:text-base">
             {pick(
-              'Eksplorasi produk dan utilitas digital lain yang kami bangun. Ganti slot placeholder dengan aset produk asli Anda di ',
-              'Explore other digital products and utilities we build. Replace the placeholder slots with your real product assets in '
+              'Eksplorasi produk dan utilitas digital lain yang kami bangun. Ganti slot placeholder dengan aset produk asli Anda ',
+              'Explore other digital products and utilities we build. Replace the placeholder slots with your real product assets '
             )}
-            <code className="font-mono text-xs">otherProducts.js</code>.
           </p>
         </div>
 

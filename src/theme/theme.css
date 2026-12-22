@@ -376,6 +376,253 @@
   }
 }
 
+/* Initial liquid-glass orb-to-squircle logo preloader choreography */
+@keyframes loader-shell-morph {
+  0% {
+    opacity: 0;
+    border-radius: 50%;
+    transform: scale(0.56);
+  }
+  14% {
+    opacity: 1;
+    border-radius: 50%;
+    transform: scale(0.94);
+  }
+  34% {
+    opacity: 1;
+    border-radius: 30%;
+    transform: scale(1.03);
+  }
+  58% {
+    opacity: 1;
+    border-radius: 28%;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 0.92;
+    border-radius: 28%;
+    transform: scale(1);
+  }
+  95% {
+    opacity: 0;
+    border-radius: 26%;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    border-radius: 26%;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes loader-halo-fade {
+  0% {
+    opacity: 0;
+    transform: scale(0.74);
+  }
+  28% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  78% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes loader-logo-lens {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+    filter: blur(8px);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(1.58);
+    filter: blur(2.5px);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.32);
+    filter: blur(1px);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(0.96);
+    filter: blur(0);
+  }
+  76% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes loader-lens-echo-pull {
+  0% {
+    opacity: 0;
+    transform: scale(1.65);
+    filter: blur(8px);
+  }
+  18% {
+    opacity: 0.72;
+    transform: scale(1.42);
+    filter: blur(4px);
+  }
+  44% {
+    opacity: 0.45;
+    transform: scale(1.12);
+    filter: blur(2px);
+  }
+  64%,
+  100% {
+    opacity: 0;
+    transform: scale(0.72);
+    filter: blur(0);
+  }
+}
+
+@keyframes loader-refract-spin {
+  0% {
+    opacity: 0.92;
+    transform: rotate(0deg) scale(1.15);
+  }
+  55% {
+    opacity: 0.52;
+    transform: rotate(150deg) scale(1.04);
+  }
+  80% {
+    opacity: 0.14;
+    transform: rotate(220deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(260deg) scale(1);
+  }
+}
+
+@keyframes loader-rim-arcs-visibility {
+  0%,
+  36% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  56% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes loader-arc-trace {
+  0%,
+  38% {
+    stroke-dashoffset: 110;
+  }
+  66% {
+    stroke-dashoffset: 0;
+  }
+  84% {
+    stroke-dashoffset: -12;
+  }
+  100% {
+    stroke-dashoffset: -110;
+  }
+}
+
+@keyframes loader-aura-pulse {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  55% {
+    opacity: 0.85;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+}
+
+.loader-glass-shell {
+  will-change: transform, opacity, border-radius;
+  animation: loader-shell-morph 2.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.loader-halo-shell {
+  will-change: transform, opacity;
+  animation: loader-halo-fade 2.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.loader-logo-stage {
+  will-change: transform, opacity, filter;
+  animation: loader-logo-lens 2.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.loader-lens-echo {
+  will-change: transform, opacity, filter;
+  animation: loader-lens-echo-pull 2.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.loader-refract-sweep {
+  will-change: transform, opacity;
+  animation: loader-refract-spin 2.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.loader-rim-arcs {
+  will-change: transform, opacity;
+  animation: loader-rim-arcs-visibility 2.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.loader-arc-path {
+  stroke-dasharray: 110;
+  stroke-dashoffset: 110;
+  animation: loader-arc-trace 2.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.loader-aura-bloom {
+  animation: loader-aura-pulse 2.55s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-glass-shell,
+  .loader-halo-shell,
+  .loader-lens-echo,
+  .loader-refract-sweep,
+  .loader-rim-arcs,
+  .loader-arc-path,
+  .loader-aura-bloom {
+    animation: none;
+    opacity: 0;
+  }
+
+  .loader-logo-stage {
+    animation: none;
+    opacity: 1;
+    transform: scale(1);
+    filter: none;
+  }
+}
+
 .watermark-fade-mask {
   -webkit-mask-image: linear-gradient(
     to bottom,

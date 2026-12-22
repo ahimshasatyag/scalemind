@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useLanguage } from '@/i18n';
 import { ServiceIcon } from './ServiceIcon';
 
@@ -8,8 +9,10 @@ export function ServiceDetailModal({ items, activeIndex, onClose, onSelectIndex 
   const service = activeIndex !== null ? items[activeIndex] : null;
 
   useEffect(() => {
-    if (!service) return undefined;
+    if (!service || typeof document === 'undefined') return undefined;
 
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     closeBtnRef.current?.focus();
 
     const handleKeyDown = (event) => {
@@ -23,14 +26,17 @@ export function ServiceDetailModal({ items, activeIndex, onClose, onSelectIndex 
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [activeIndex, items.length, onClose, onSelectIndex, service]);
 
-  if (!service) return null;
+  if (!service || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-primary/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-primary/75 p-4 backdrop-blur-md sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="service-modal-title"
@@ -39,7 +45,7 @@ export function ServiceDetailModal({ items, activeIndex, onClose, onSelectIndex 
       }}
     >
       <div
-        className={`relative w-full max-w-xl overflow-hidden rounded-3xl border border-border p-6 text-fg shadow-2xl sm:p-8 ${service.washClass}`}
+        className={`relative flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-border p-6 text-fg shadow-2xl sm:p-7 ${service.washClass}`}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -79,31 +85,48 @@ export function ServiceDetailModal({ items, activeIndex, onClose, onSelectIndex 
           </button>
         </div>
 
-        <p className="mt-5 text-sm leading-relaxed text-fg-muted sm:text-base">
-          {localize(service.description)}
-        </p>
+        <div className="mt-4 overflow-y-auto pr-0.5">
+          {service.imageSrc ? (
+            <div className="aspect-[16/9] max-h-[28vh] w-full overflow-hidden rounded-2xl border border-border bg-surface-elevated">
+              <img
+                src={service.imageSrc}
+                alt={pick(
+                  `Ilustrasi layanan ${localize(service.title)}`,
+                  `${localize(service.title)} service illustration`
+                )}
+                width={640}
+                height={360}
+                className="size-full object-cover"
+              />
+            </div>
+          ) : null}
 
-        <div className="mt-6 rounded-2xl border border-border bg-bg/75 p-5">
-          <p className="text-xs font-semibold tracking-wide text-accent-text uppercase">
-            {pick('Cakupan Pekerjaan', 'Scope of Work')}
+          <p className="mt-4 text-sm leading-relaxed text-fg-muted sm:text-base">
+            {localize(service.description)}
           </p>
-          <ul className="mt-3 space-y-2.5">
-            {service.deliverables.map((point, idx) => (
-              <li
-                key={idx}
-                className="flex items-start gap-2.5 text-sm leading-relaxed text-fg"
-              >
-                <span
-                  aria-hidden="true"
-                  className="mt-2 inline-block size-1.5 shrink-0 rounded-full bg-accent"
-                />
-                <span>{localize(point)}</span>
-              </li>
-            ))}
-          </ul>
+
+          <div className="mt-5 rounded-2xl border border-border bg-bg/75 p-4 sm:p-5">
+            <p className="text-xs font-semibold tracking-wide text-accent-text uppercase">
+              {pick('Cakupan Pekerjaan', 'Scope of Work')}
+            </p>
+            <ul className="mt-3 space-y-2">
+              {service.deliverables.map((point, idx) => (
+                <li
+                  key={idx}
+                  className="flex items-start gap-2.5 text-sm leading-relaxed text-fg"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="mt-2 inline-block size-1.5 shrink-0 rounded-full bg-accent"
+                  />
+                  <span>{localize(point)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -132,6 +155,7 @@ export function ServiceDetailModal({ items, activeIndex, onClose, onSelectIndex 
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

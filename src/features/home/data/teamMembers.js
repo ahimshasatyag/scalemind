@@ -1,12 +1,16 @@
-// TODO: Ganti nama, peran, photoSrc, dan URL profil sosial dengan data asli tim Anda.
+import profile1 from '@/assets/images/profile1.png';
+import profile2 from '@/assets/images/profile2.png';
+import profile3 from '@/assets/images/profile3.png';
+
+// TODO: Lengkapi nama anggota 03, peran, dan URL profil sosial tim Anda.
 export const TEAM_MEMBERS = [
   {
     id: 'team-01',
     slot: '01',
-    initials: 'T1',
-    name: { id: '[NAMA 01]', en: '[NAME 01]' },
-    role: { id: 'Product Designer [Placeholder]', en: 'Product Designer [Placeholder]' },
-    photoSrc: null,
+    initials: 'AH',
+    name: { id: 'Ahimsha', en: 'Ahimsha' },
+    role: { id: 'Sofware Engineering', en: 'Sofware Engineering' },
+    photoSrc: profile1,
     socials: [
       { label: 'GitHub', icon: 'github', href: 'https://github.com' },
       { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com' },
@@ -16,10 +20,10 @@ export const TEAM_MEMBERS = [
   {
     id: 'team-02',
     slot: '02',
-    initials: 'T2',
-    name: { id: '[NAMA 02]', en: '[NAME 02]' },
-    role: { id: 'Lead Developer [Placeholder]', en: 'Lead Developer [Placeholder]' },
-    photoSrc: null,
+    initials: 'SA',
+    name: { id: 'Satya', en: 'Satya' },
+    role: { id: 'Fullstack Developer', en: 'Fullstack Developer' },
+    photoSrc: profile2,
     socials: [
       { label: 'GitHub', icon: 'github', href: 'https://github.com' },
       { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com' },
@@ -30,9 +34,9 @@ export const TEAM_MEMBERS = [
     id: 'team-03',
     slot: '03',
     initials: 'T3',
-    name: { id: '[NAMA 03]', en: '[NAME 03]' },
-    role: { id: 'Creative Strategist [Placeholder]', en: 'Creative Strategist [Placeholder]' },
-    photoSrc: null,
+    name: { id: 'Graha', en: 'Graha' },
+    role: { id: 'UI/UX Designer', en: 'UI/UX Designer' },
+    photoSrc: profile3,
     socials: [
       { label: 'GitHub', icon: 'github', href: 'https://github.com' },
       { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com' },

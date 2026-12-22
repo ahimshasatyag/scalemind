@@ -1,3 +1,8 @@
+import workflow1 from '@/assets/images/workflow1.jpeg';
+import workflow2 from '@/assets/images/workflow2.jpeg';
+import workflow3 from '@/assets/images/workflow3.jpeg';
+import workflow4 from '@/assets/images/workflow4.jpeg';
+
 export const WORKFLOW_STEPS = [
   {
     id: 'step-01',
@@ -15,7 +20,7 @@ export const WORKFLOW_STEPS = [
       en: 'Complimentary scope mapping and initial goal alignment session.',
     },
     illustrationVariant: 'consultation',
-    imageSrc: null,
+    imageSrc: workflow1,
   },
   {
     id: 'step-02',
@@ -33,7 +38,7 @@ export const WORKFLOW_STEPS = [
       en: 'Clear estimate, milestone schedule, and formal agreement documents.',
     },
     illustrationVariant: 'proposal',
-    imageSrc: null,
+    imageSrc: workflow2,
   },
   {
     id: 'step-03',
@@ -51,7 +56,7 @@ export const WORKFLOW_STEPS = [
       en: 'Structured execution with milestone updates at every stage.',
     },
     illustrationVariant: 'execution',
-    imageSrc: null,
+    imageSrc: workflow3,
   },
   {
     id: 'step-04',
@@ -69,6 +74,6 @@ export const WORKFLOW_STEPS = [
       en: 'Final handover backed by revision support and service warranty.',
     },
     illustrationVariant: 'handover',
-    imageSrc: null,
+    imageSrc: workflow4,
   },
 ];

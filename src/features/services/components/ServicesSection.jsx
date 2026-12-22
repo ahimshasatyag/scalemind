@@ -4,8 +4,13 @@ import { SERVICE_ITEMS } from '../data/serviceItems';
 import { ServiceDetailModal } from './ServiceDetailModal';
 import { ServiceIcon } from './ServiceIcon';
 
-const STICKY_TOP_OFFSETS = ['lg:top-24', 'lg:top-32', 'lg:top-40'];
-const STICKY_TOP_PX = [96, 128, 160];
+const STICKY_TOP_OFFSETS = [
+  'top-20 lg:top-24',
+  'top-24 lg:top-32',
+  'top-28 lg:top-40',
+];
+const STICKY_TOP_MOBILE_PX = [80, 96, 112];
+const STICKY_TOP_DESKTOP_PX = [96, 128, 160];
 
 export function ServicesSection({
   items = SERVICE_ITEMS,
@@ -67,11 +72,14 @@ export function ServicesSection({
         const parallaxY = progress * -28;
 
         let recede = 0;
-        if (isDesktop && idx < rects.length - 1) {
+        if (idx < rects.length - 1) {
           const nextRect = rects[idx + 1];
           if (nextRect) {
+            const topPxList = isDesktop
+              ? STICKY_TOP_DESKTOP_PX
+              : STICKY_TOP_MOBILE_PX;
             const overlapStart = vh * 0.85;
-            const overlapEnd = STICKY_TOP_PX[idx + 1] ?? 160;
+            const overlapEnd = topPxList[idx + 1] ?? (isDesktop ? 160 : 112);
             const rawRecede =
               (overlapStart - nextRect.top) /
               Math.max(1, overlapStart - overlapEnd);
@@ -162,7 +170,8 @@ export function ServicesSection({
     }
 
     const isDesktop = window.innerWidth >= 1024;
-    const topOffset = isDesktop ? (STICKY_TOP_PX[index] ?? 160) : 96;
+    const topPxList = isDesktop ? STICKY_TOP_DESKTOP_PX : STICKY_TOP_MOBILE_PX;
+    const topOffset = topPxList[index] ?? (isDesktop ? 160 : 112);
 
     window.scrollTo({
       top: Math.max(0, cardFlowTop - topOffset),
@@ -308,29 +317,47 @@ export function ServicesSection({
                       ref={(el) => {
                         cardRefs.current[index] = el;
                       }}
+                      style={{ zIndex: index + 1 }}
                       className={
                         prefersReducedMotion
                           ? 'relative'
-                          : `relative lg:sticky ${stickyOffset}`
+                          : `sticky ${stickyOffset}`
                       }
                     >
                       <article
                         ref={(el) => {
                           articleRefs.current[index] = el;
                         }}
-                        className={`liquid-glass relative overflow-hidden rounded-[28px] border p-7 will-change-transform sm:p-9 ${
-                          index === activeIndex ? 'liquid-glass-accent' : ''
+                        className={`group relative isolate overflow-hidden rounded-[28px] border bg-surface p-7 will-change-transform sm:p-9 ${
+                          index === activeIndex
+                            ? 'border-secondary/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_20px_50px_rgba(4,33,207,0.22)]'
+                            : 'border-border shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_18px_44px_rgba(8,8,8,0.14)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_18px_44px_rgba(0,0,0,0.5)]'
                         }`}
                       >
-                        {/* Background parallax layer: oversized index & soft geometric arc */}
+                        {/* Full-card subtly blurred architectural blueprint background */}
+                        {service.imageSrc ? (
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit]"
+                          >
+                            <img
+                              src={service.imageSrc}
+                              alt=""
+                              className="absolute -inset-3 h-[calc(100%+1.5rem)] w-[calc(100%+1.5rem)] max-w-none object-cover object-center blur-[3px] transition-transform duration-700 ease-out group-hover:scale-[1.04] dark:brightness-[0.5] dark:contrast-[1.15] dark:saturate-[1.15]"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-bg/92 via-bg/70 to-bg/52 dark:from-primary/92 dark:via-primary/72 dark:to-tertiary/48" />
+                          </div>
+                        ) : null}
+
+                        {/* Background parallax layer: oversized index */}
                         <div
                           ref={(el) => {
                             parallaxRefs.current[index] = el;
                           }}
                           aria-hidden="true"
-                          className="pointer-events-none absolute right-6 bottom-2 z-0 select-none will-change-transform sm:right-8 sm:bottom-4"
+                          className="pointer-events-none absolute right-6 bottom-2 z-[1] select-none will-change-transform sm:right-8 sm:bottom-4"
                         >
-                          <span className="font-display text-[7rem] font-extrabold leading-none tracking-[-0.06em] text-fg/[0.05] sm:text-[9.5rem]">
+                          <span className="font-display text-[7rem] font-extrabold leading-none tracking-[-0.06em] text-fg/[0.06] sm:text-[9.5rem]">
                             {service.code}
                           </span>
                         </div>
@@ -339,7 +366,7 @@ export function ServicesSection({
                         <div className="relative z-10 flex min-h-[310px] flex-col justify-between sm:min-h-[340px]">
                           <div className="flex items-start justify-between gap-4">
                             <div>
-                              <span className="block text-xs font-medium tracking-[0.14em] text-fg-muted">
+                              <span className="block text-xs font-semibold tracking-[0.14em] text-fg/80">
                                 {service.indexLabel}
                               </span>
                               <div className="mt-6 text-fg">
@@ -350,7 +377,7 @@ export function ServicesSection({
                               </div>
                             </div>
 
-                            <span className="rounded-full border border-border bg-bg/75 px-3.5 py-1.5 text-xs font-medium text-fg-muted">
+                            <span className="rounded-full border border-border bg-bg/75 px-3.5 py-1.5 text-xs font-medium text-fg/85 backdrop-blur-sm">
                               {serviceSubtitle}
                             </span>
                           </div>
@@ -360,7 +387,7 @@ export function ServicesSection({
                               <h3 className="font-display text-2xl font-extrabold tracking-tight text-fg sm:text-3xl">
                                 {serviceTitle}
                               </h3>
-                              <p className="mt-3 text-sm leading-relaxed text-fg-muted sm:text-base">
+                              <p className="mt-3 text-sm leading-relaxed text-fg/80 sm:text-base">
                                 {serviceDescription}
                               </p>
                             </div>
@@ -374,7 +401,7 @@ export function ServicesSection({
                                 `Lihat rincian layanan ${serviceTitle}`,
                                 `View details for ${serviceTitle}`
                               )}
-                              className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-6 text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-hover active:scale-95 sm:text-sm"
+                              className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-6 text-xs font-semibold text-accent-fg shadow-[0_10px_24px_rgba(4,33,207,0.35)] transition-colors hover:bg-accent-hover active:scale-95 sm:text-sm"
                             >
                               {pick('Lihat Rincian', 'View Details')}
                             </button>

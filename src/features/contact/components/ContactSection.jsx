@@ -6,8 +6,8 @@ import { MorphSubmitButton } from './MorphSubmitButton';
 
 // TODO: Ganti nomor telepon dan email di bawah dengan kontak resmi bisnis Anda.
 const CONTACT_DETAILS = {
-  phoneLabel: '[+62 8xx-xxxx-xxxx]',
-  emailLabel: '[email@scalemind.id]',
+  phoneLabel: '+62 82120887557',
+  emailLabel: 'ahimshasatyag@gmail.com',
 };
 
 const SERVICE_OPTIONS = [
@@ -232,9 +232,8 @@ export function ContactSection() {
                       }
                       placeholder={pick('Nama depan', 'First name')}
                       aria-invalid={Boolean(errors.firstName)}
-                      className={`mt-1.5 min-h-11 w-full rounded-xl border bg-bg/70 px-3.5 text-sm text-fg placeholder:text-fg-muted/70 ${
-                        errors.firstName ? 'border-danger' : 'border-border'
-                      }`}
+                      className={`mt-1.5 min-h-11 w-full rounded-xl border bg-bg/70 px-3.5 text-sm text-fg placeholder:text-fg-muted/70 ${errors.firstName ? 'border-danger' : 'border-border'
+                        }`}
                     />
                     {errors.firstName ? (
                       <p className="mt-1 text-xs font-medium text-danger">
@@ -281,9 +280,8 @@ export function ContactSection() {
                     }
                     placeholder="email@example.com"
                     aria-invalid={Boolean(errors.email)}
-                    className={`mt-1.5 min-h-11 w-full rounded-xl border bg-bg/70 px-3.5 text-sm text-fg placeholder:text-fg-muted/70 ${
-                      errors.email ? 'border-danger' : 'border-border'
-                    }`}
+                    className={`mt-1.5 min-h-11 w-full rounded-xl border bg-bg/70 px-3.5 text-sm text-fg placeholder:text-fg-muted/70 ${errors.email ? 'border-danger' : 'border-border'
+                      }`}
                   />
                   {errors.email ? (
                     <p className="mt-1 text-xs font-medium text-danger">
@@ -306,9 +304,8 @@ export function ContactSection() {
                       handleFieldChange('service', event.target.value)
                     }
                     aria-invalid={Boolean(errors.service)}
-                    className={`mt-1.5 min-h-11 w-full rounded-xl border bg-bg/70 px-3.5 text-sm text-fg ${
-                      errors.service ? 'border-danger' : 'border-border'
-                    }`}
+                    className={`mt-1.5 min-h-11 w-full rounded-xl border bg-bg/70 px-3.5 text-sm text-fg ${errors.service ? 'border-danger' : 'border-border'
+                      }`}
                   >
                     <option value="">
                       {pick('Pilih jenis layanan...', 'Choose a service...')}
@@ -345,9 +342,8 @@ export function ContactSection() {
                       'Tell us about your goals, key features, or target timeline...'
                     )}
                     aria-invalid={Boolean(errors.message)}
-                    className={`mt-1.5 w-full rounded-xl border bg-bg/70 p-3.5 text-sm text-fg placeholder:text-fg-muted/70 ${
-                      errors.message ? 'border-danger' : 'border-border'
-                    }`}
+                    className={`mt-1.5 w-full rounded-xl border bg-bg/70 p-3.5 text-sm text-fg placeholder:text-fg-muted/70 ${errors.message ? 'border-danger' : 'border-border'
+                      }`}
                   />
                   {errors.message ? (
                     <p className="mt-1 text-xs font-medium text-danger">

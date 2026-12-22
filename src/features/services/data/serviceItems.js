@@ -1,3 +1,7 @@
+import service1 from '@/assets/images/service1.jpeg';
+import service2 from '@/assets/images/service2.jpeg';
+import service3 from '@/assets/images/service3.jpeg';
+
 export const SERVICE_ITEMS = [
   {
     id: 'service-website',
@@ -14,6 +18,7 @@ export const SERVICE_ITEMS = [
     },
     washClass: 'service-card-wash-1',
     iconVariant: 'website',
+    imageSrc: service1,
     deliverables: [
       {
         id: 'Company profile, landing page, dan web app kustom',
@@ -48,6 +53,7 @@ export const SERVICE_ITEMS = [
     },
     washClass: 'service-card-wash-2',
     iconVariant: 'mobile',
+    imageSrc: service2,
     deliverables: [
       {
         id: 'Pengembangan aplikasi lintas platform Android & iOS',
@@ -82,6 +88,7 @@ export const SERVICE_ITEMS = [
     },
     washClass: 'service-card-wash-3',
     iconVariant: 'design',
+    imageSrc: service3,
     deliverables: [
       {
         id: 'Wireframe alur pengguna dan prototipe interaktif',

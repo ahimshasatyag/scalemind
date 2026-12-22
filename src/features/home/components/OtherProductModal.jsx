@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useLanguage } from '@/i18n';
 import { OtherProductArt } from './OtherProductArt';
 
@@ -8,8 +9,10 @@ export function OtherProductModal({ products, activeIndex, onClose, onSelectInde
   const product = activeIndex !== null ? products[activeIndex] : null;
 
   useEffect(() => {
-    if (!product) return undefined;
+    if (!product || typeof document === 'undefined') return undefined;
 
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     closeBtnRef.current?.focus();
 
     const handleKeyDown = (event) => {
@@ -23,17 +26,20 @@ export function OtherProductModal({ products, activeIndex, onClose, onSelectInde
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [activeIndex, onClose, onSelectIndex, product, products.length]);
 
-  if (!product) return null;
+  if (!product || typeof document === 'undefined') return null;
 
   const productTitle = localize(product.title);
   const productDescription = localize(product.description);
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-primary/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-primary/75 p-4 backdrop-blur-md sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="other-product-modal-title"
@@ -151,6 +157,7 @@ export function OtherProductModal({ products, activeIndex, onClose, onSelectInde
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

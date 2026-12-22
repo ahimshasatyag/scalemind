@@ -47,7 +47,8 @@ export function TeamMemberCard({ member }) {
               alt={memberName}
               width={144}
               height={144}
-              className="size-full object-cover"
+              loading="lazy"
+              className="size-full bg-white object-cover object-center"
             />
           ) : (
             <div

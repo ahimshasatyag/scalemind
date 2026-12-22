@@ -34,6 +34,11 @@ export function HomeHero({
     return idx >= 0 ? idx : Math.floor(items.length / 2);
   }, [items]);
 
+  const reelLoopItems = useMemo(() => {
+    if (items.length === 0) return [];
+    return items.length < 6 ? [...items, ...items] : items;
+  }, [items]);
+
   const handleOpenModal = (index, triggerEl) => {
     if (items.length === 0) return;
     lastTriggerRef.current = triggerEl || document.activeElement;
@@ -73,8 +78,8 @@ export function HomeHero({
       <div className="relative z-20 mx-auto flex w-full max-w-4xl flex-col items-center px-4 pt-24 text-center sm:px-6 sm:pt-28">
         <p className="inline-flex items-center rounded-full border border-border bg-surface/85 px-4 py-1.5 text-xs font-medium text-fg-muted">
           {pick(
-            `ScaleMind Showcase · ${items.length} Slot Pratinjau Interaktif`,
-            `ScaleMind Showcase · ${items.length} Interactive Preview Slots`
+            `ScaleMind Showcase · ${items.length} Proyek Pilihan`,
+            `ScaleMind Showcase · ${items.length} Featured Projects`
           )}
         </p>
 
@@ -93,9 +98,21 @@ export function HomeHero({
             'Build high-impact short-form reels and visual stories tuned to hold focus across dark and light surfaces from the very first frame.'
           )}
         </p>
+
+        {/* Centered focal CTA positioned cleanly above the showcase reels */}
+        <div className="mt-7 flex justify-center">
+          <button
+            type="button"
+            disabled={status !== 'ready' || items.length === 0}
+            onClick={(event) => handleOpenModal(featuredIndex, event.currentTarget)}
+            className="inline-flex min-h-12 items-center justify-center rounded-full bg-accent px-8 text-sm font-semibold text-accent-fg shadow-[0_12px_32px_rgba(4,33,207,0.38)] transition-all duration-150 hover:bg-accent-hover hover:shadow-[0_16px_38px_rgba(4,33,207,0.48)] active:scale-[0.98] disabled:opacity-50 sm:min-h-[52px] sm:px-10 sm:text-base"
+          >
+            {pick('Buka Showcase Reel', 'Open Showcase Reel')}
+          </button>
+        </div>
       </div>
 
-      {/* Bottom fanned showcase deck + centered focal CTA */}
+      {/* Bottom fanned showcase deck */}
       <div
         id="showcase-deck"
         className="relative z-10 mt-2 w-full sm:mt-0"
@@ -103,35 +120,23 @@ export function HomeHero({
         {/* Top atmospheric fade merging the deck into --theme-bg */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-24 bg-gradient-to-b from-bg via-bg/85 to-transparent sm:h-32"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-16 bg-gradient-to-b from-bg via-bg/80 to-transparent sm:h-20"
         />
-
-        {/* Centered floating focal CTA (mirrors reference position over center card) */}
-        <div className="pointer-events-none absolute inset-x-0 top-12 z-30 flex justify-center px-4 sm:top-16 lg:top-20">
-          <button
-            type="button"
-            disabled={status !== 'ready' || items.length === 0}
-            onClick={(event) => handleOpenModal(featuredIndex, event.currentTarget)}
-            className="pointer-events-auto inline-flex min-h-12 items-center justify-center rounded-full bg-accent px-8 text-sm font-semibold text-accent-fg shadow-[0_12px_32px_rgba(4,33,207,0.38)] transition-all duration-150 hover:bg-accent-hover hover:shadow-[0_16px_38px_rgba(4,33,207,0.48)] active:scale-[0.98] disabled:opacity-50 sm:min-h-[52px] sm:px-10 sm:text-base"
-          >
-            {pick('Buka Showcase Reel', 'Open Showcase Reel')}
-          </button>
-        </div>
 
         {/* Showcase states: loading, error, empty, ready */}
         {status === 'loading' ? (
           <div
             role="status"
             aria-live="polite"
-            className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 pt-28 pb-10 sm:grid-cols-4 lg:grid-cols-7"
+            className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 pt-28 pb-10 sm:grid-cols-2 lg:grid-cols-4"
           >
             <span className="sr-only">
               {pick('Memuat showcase reel...', 'Loading showcase reels...')}
             </span>
-            {Array.from({ length: 7 }).map((_, index) => (
+            {Array.from({ length: 4 }).map((_, index) => (
               <div
                 key={index}
-                className="aspect-[3/4] animate-pulse rounded-2xl border border-border bg-surface"
+                className="aspect-[16/10] animate-pulse rounded-2xl border border-border bg-surface"
               />
             ))}
           </div>
@@ -172,7 +177,7 @@ export function HomeHero({
         ) : (
           <div
             ref={marqueeViewportRef}
-            className="reel-marquee-viewport relative w-full overflow-hidden pt-8 pb-6 sm:pt-10 lg:pt-12"
+            className="reel-marquee-viewport relative w-full overflow-hidden pt-4 pb-6 sm:pt-6"
           >
             <div
               className="reel-marquee-track"
@@ -182,31 +187,40 @@ export function HomeHero({
                 <div
                   key={copyIndex}
                   aria-hidden={copyIndex === 1 ? 'true' : undefined}
-                  className="flex shrink-0 items-center gap-3.5 pr-3.5 pt-6 pb-8 sm:gap-4 sm:pr-4"
+                  className="flex shrink-0 items-center gap-4 pr-4 pt-6 pb-8 sm:gap-5 sm:pr-5"
                 >
-                  {items.map((item, index) => {
+                  {reelLoopItems.map((item, loopIndex) => {
+                    const sourceIndex = loopIndex % items.length;
                     const itemTitle = localize(item.title);
                     const itemCategory = localize(item.category);
+                    const isDuplicateInCopy =
+                      copyIndex === 1 || loopIndex >= items.length;
                     return (
                       <button
-                        key={`${copyIndex}-${item.id}`}
+                        key={`${copyIndex}-${loopIndex}-${item.id}`}
                         type="button"
-                        tabIndex={copyIndex === 1 ? -1 : 0}
-                        onClick={(event) => handleOpenModal(index, event.currentTarget)}
+                        tabIndex={isDuplicateInCopy ? -1 : 0}
+                        onClick={(event) =>
+                          handleOpenModal(sourceIndex, event.currentTarget)
+                        }
                         aria-label={pick(
                           `Lihat ${itemTitle} (${itemCategory})`,
                           `Inspect ${itemTitle} (${itemCategory})`
                         )}
-                        className={`group relative aspect-[3/4] w-[190px] shrink-0 overflow-hidden rounded-2xl border border-border bg-surface text-left transition-transform duration-200 ease-out hover:z-20 hover:-translate-y-2 focus-visible:z-20 sm:w-[215px] md:w-[230px] lg:w-[245px] xl:w-[260px] ${item.rotationClass}`}
+                        className={`group relative aspect-[16/10] w-[275px] shrink-0 overflow-hidden rounded-2xl border border-border bg-surface text-left shadow-[0_14px_34px_rgba(8,8,8,0.16)] transition-transform duration-200 ease-out hover:z-20 hover:-translate-y-2 focus-visible:z-20 sm:w-[325px] md:w-[365px] lg:w-[405px] dark:shadow-[0_16px_38px_rgba(0,0,0,0.52)] ${item.rotationClass}`}
                       >
                         {item.imageSrc ? (
                           <img
                             src={item.imageSrc}
                             alt={itemTitle}
-                            width={300}
-                            height={420}
-                            fetchPriority={copyIndex === 0 && item.featured ? 'high' : 'auto'}
-                            className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            width={640}
+                            height={400}
+                            fetchPriority={
+                              copyIndex === 0 && loopIndex < items.length && item.featured
+                                ? 'high'
+                                : 'auto'
+                            }
+                            className="size-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
                           />
                         ) : (
                           <div className="size-full transition-transform duration-300 group-hover:scale-[1.03]">
@@ -218,9 +232,12 @@ export function HomeHero({
                           </div>
                         )}
 
-                        <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/90 via-primary/50 to-transparent px-3 pt-8 pb-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+                        <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/90 via-primary/55 to-transparent px-3.5 pt-8 pb-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
                           <span className="block truncate text-xs font-semibold text-light">
                             {itemTitle}
+                          </span>
+                          <span className="block truncate text-[11px] text-light/75">
+                            {itemCategory}
                           </span>
                         </span>
                       </button>

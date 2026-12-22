@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLanguage } from '@/i18n';
 
 export function PricingInquiryModal({ plan, mode, onClose }) {
@@ -7,8 +8,10 @@ export function PricingInquiryModal({ plan, mode, onClose }) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (!plan) return undefined;
+    if (!plan || typeof document === 'undefined') return undefined;
 
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     closeBtnRef.current?.focus();
 
     const handleKeyDown = (event) => {
@@ -18,10 +21,13 @@ export function PricingInquiryModal({ plan, mode, onClose }) {
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [onClose, plan]);
 
-  if (!plan) return null;
+  if (!plan || typeof document === 'undefined') return null;
 
   const planName = localize(plan.name);
   const planDescription = localize(plan.description);
@@ -48,9 +54,9 @@ export function PricingInquiryModal({ plan, mode, onClose }) {
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-primary/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-primary/75 p-4 backdrop-blur-md sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pricing-modal-title"
@@ -148,6 +154,7 @@ export function PricingInquiryModal({ plan, mode, onClose }) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
